@@ -1,0 +1,248 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { LogOut, Shield, Sparkles, Trash2 } from 'lucide-react';
+import type { UserRole } from '@/lib/rbac';
+
+interface SessionUser {
+  userId: number;
+  email: string;
+  role: UserRole;
+}
+
+interface AdminShayari {
+  id: number;
+  slug: string;
+  textHinglish: string;
+  mood: string;
+  isAdult: boolean;
+  status: string;
+  viewsCount: number;
+  sharesCount: number;
+}
+
+export default function AdminDashboardPage() {
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [shayaris, setShayaris] = useState<AdminShayari[]>([]);
+  const [statusMsg, setStatusMsg] = useState('');
+
+  const loadData = useCallback(async () => {
+    const meRes = await fetch('/api/auth/me');
+    if (!meRes.ok) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+    const meData = (await meRes.json()) as { user: SessionUser };
+    setUser(meData.user);
+
+    const listRes = await fetch('/api/admin/shayaris');
+    if (listRes.ok) {
+      const listData = (await listRes.json()) as { shayaris: AdminShayari[] };
+      setShayaris(listData.shayaris);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      setError('Invalid credentials');
+      return;
+    }
+    await loadData();
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    setUser(null);
+    setShayaris([]);
+  };
+
+  const handleToggleStatus = async (item: AdminShayari) => {
+    const nextStatus = item.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+    const res = await fetch('/api/admin/shayaris', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: item.id, status: nextStatus }),
+    });
+    if (res.ok) {
+      setShayaris((prev) =>
+        prev.map((s) => (s.id === item.id ? { ...s, status: nextStatus } : s))
+      );
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    const res = await fetch('/api/admin/shayaris', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) {
+      setShayaris((prev) => prev.filter((s) => s.id !== id));
+    }
+  };
+
+  const handleRunCron = async () => {
+    setStatusMsg('Running AI Generator...');
+    const res = await fetch('/api/cron/daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ count: 5 }),
+    });
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    setStatusMsg(res.ok ? 'Generated & indexed new shayaris!' : data.error || 'Failed');
+    if (res.ok) await loadData();
+  };
+
+  if (loading) {
+    return <div className="py-16 text-center text-sm text-zinc-400">Checking session...</div>;
+  }
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 space-y-5">
+        <div className="flex items-center gap-2 text-white">
+          <Shield className="w-5 h-5 text-rose-400" />
+          <h1 className="text-xl font-bold">Vibears RBAC Admin Login</h1>
+        </div>
+        {error && (
+          <p className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
+            {error}
+          </p>
+        )}
+        <form onSubmit={handleLogin} className="space-y-4">
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="admin@vibears.in"
+            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
+          />
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
+          />
+          <button
+            type="submit"
+            className="w-full rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 py-2.5 text-sm font-bold text-white cursor-pointer"
+          >
+            Sign In
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+        <div>
+          <h1 className="text-xl font-bold text-white">Moderation &amp; RBAC Console</h1>
+          <p className="text-xs text-zinc-400">
+            Signed in as <span className="text-zinc-200">{user.email}</span> • Role:{' '}
+            <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-rose-300 font-semibold">
+              {user.role}
+            </span>
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {user.role === 'ADMIN' && (
+            <button
+              type="button"
+              onClick={handleRunCron}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-bold text-white cursor-pointer hover:opacity-90"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Run AI Generator
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-300 cursor-pointer hover:bg-white/10"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Logout
+          </button>
+        </div>
+      </div>
+
+      {statusMsg && (
+        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-zinc-200">
+          {statusMsg}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {shayaris.map((item) => (
+          <div
+            key={item.id}
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-rose-300 font-semibold">{item.mood}</span>
+                {item.isAdult && (
+                  <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-300">
+                    18+
+                  </span>
+                )}
+                <span className="text-zinc-500">
+                  Views: {item.viewsCount} • Shares: {item.sharesCount}
+                </span>
+              </div>
+              <p className="text-sm text-zinc-200 line-clamp-2">{item.textHinglish}</p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleToggleStatus(item)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                  item.status === 'PUBLISHED'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : 'bg-amber-500/20 text-amber-300'
+                }`}
+              >
+                {item.status}
+              </button>
+
+              {user.role === 'ADMIN' && (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item.id)}
+                  className="rounded-xl bg-white/5 p-2 text-zinc-400 hover:bg-rose-500/20 hover:text-rose-300 cursor-pointer"
+                  title="Delete Shayari (Admin only)"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

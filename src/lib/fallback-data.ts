@@ -1,0 +1,243 @@
+import initialShayarisData from '../data/initial-shayaris.json';
+
+export interface ShayariItem {
+  id: number;
+  slug: string;
+  textHindi: string;
+  textHinglish: string;
+  lineCount: number;
+  mood: string;
+  isAdult: boolean;
+  viewsCount: number;
+  sharesCount: number;
+  defaultBgUrl: string | null;
+  categorySlug?: string;
+  categoryName?: string;
+}
+
+export interface CategoryItem {
+  id: number;
+  name: string;
+  nameHindi: string;
+  slug: string;
+  isAdult: boolean;
+  pexelsQuery: string;
+  seoTitle: string;
+  seoDesc: string;
+  introText: string;
+}
+
+export const FALLBACK_CATEGORIES: CategoryItem[] = [
+  {
+    id: 1,
+    name: '2 Line Heart Touching',
+    nameHindi: '2 लाइन दिल को छूने वाली शायरी',
+    slug: '2-line-heart-touching-shayari',
+    isAdult: false,
+    pexelsQuery: 'moody night rain aesthetic',
+    seoTitle: '2 Line Heart Touching Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Best 2 line heart touching shayari in Hindi and Hinglish. Create HD WhatsApp status photo cards and 9:16 Instagram Reels free.',
+    introText:
+      'Dil ko chhoo lene wali 2-line Hindi aur Hinglish shayari — ek click mein copy karein ya apni photo par 9:16 Reel banayein.',
+  },
+  {
+    id: 2,
+    name: 'Love & Romantic',
+    nameHindi: 'लव और रोमांटिक शायरी',
+    slug: 'love-shayari-in-hindi-for-girlfriend',
+    isAdult: false,
+    pexelsQuery: 'romantic sunset couple silhouette',
+    seoTitle: 'Love Shayari in Hindi & Hinglish for Girlfriend & Boyfriend | Vibears',
+    seoDesc:
+      'Read romantic love shayari in Hindi & Hinglish. Customize photo cards & download WhatsApp status reels instantly.',
+    introText:
+      'Apne pyaar ka izhaar karne ke liye sabse behtareen romantic shayari Hindi aur Hinglish dono mein.',
+  },
+  {
+    id: 3,
+    name: 'Sad & Bewafa',
+    nameHindi: 'दर्द और बेवफा शायरी',
+    slug: 'sad-bewafa-shayari-in-hindi',
+    isAdult: false,
+    pexelsQuery: 'lonely rain window dark',
+    seoTitle: 'Sad & Bewafa Shayari in Hindi & Hinglish Status | Vibears',
+    seoDesc:
+      'Emotional sad shayari and bewafa status in Hindi & Hinglish with instant 9:16 Reel & Photo Card generator.',
+    introText:
+      'Toote dil aur tanhai ki gehri baatein — sad shayari status aur photo cards ke saath.',
+  },
+  {
+    id: 4,
+    name: 'Royal Attitude',
+    nameHindi: 'रॉयल एटीट्यूड शायरी',
+    slug: 'royal-attitude-shayari-in-hindi',
+    isAdult: false,
+    pexelsQuery: 'dark luxury neon car night',
+    seoTitle: 'Royal Attitude Shayari in Hindi & Hinglish for Boys & Girls | Vibears',
+    seoDesc:
+      'Killer royal attitude shayari in Hindi & Hinglish. Make bold 9:16 status reels and Instagram posts.',
+    introText:
+      'Apne swag aur confidence ko dikhane ke liye royal attitude shayari Hindi aur Hinglish mein.',
+  },
+  {
+    id: 5,
+    name: 'Pati Patni & Couple',
+    nameHindi: 'पति-पत्नी और कपल शायरी',
+    slug: 'pati-patni-love-shayari-in-hindi',
+    isAdult: false,
+    pexelsQuery: 'warm cozy couple evening',
+    seoTitle: 'Pati Patni Love & Funny Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Sweet and witty pati patni shayari in Hindi & Hinglish for WhatsApp status and anniversary cards.',
+    introText:
+      'Pati-patni ke pyare aur nok-jhok bhare rishte par khaas shayariyan.',
+  },
+  {
+    id: 6,
+    name: 'Boyfriend & Girlfriend',
+    nameHindi: 'बॉयफ्रेंड-गर्लफ्रेंड शायरी',
+    slug: 'boyfriend-girlfriend-shayari',
+    isAdult: false,
+    pexelsQuery: 'cute couple holding hands evening',
+    seoTitle: 'Boyfriend Girlfriend Romantic Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Cute and romantic BF GF shayari in Hindi & Hinglish for WhatsApp status and Instagram Reels.',
+    introText:
+      'GF aur BF ke liye pyar bhari, cute aur dil jeet lene wali shayariyan.',
+  },
+  {
+    id: 7,
+    name: 'Dosti & Yaari',
+    nameHindi: 'दोस्ती और यारी शायरी',
+    slug: 'dosti-friendship-shayari',
+    isAdult: false,
+    pexelsQuery: 'friends sunset silhouette',
+    seoTitle: 'Dosti & Friendship Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'True friendship and yaari shayari in Hindi & Hinglish. Create WhatsApp status cards for your best friends.',
+    introText:
+      'Sacche doston aur yaari ke naam dil se likhi dosti shayari.',
+  },
+  {
+    id: 8,
+    name: 'Good Morning & Night',
+    nameHindi: 'गुड मॉर्निंग और गुड नाइट शायरी',
+    slug: 'good-morning-good-night-shayari',
+    isAdult: false,
+    pexelsQuery: 'sunrise coffee aesthetic',
+    seoTitle: 'Good Morning & Good Night Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Fresh Good Morning and sweet Good Night shayari in Hindi & Hinglish for daily WhatsApp status.',
+    introText:
+      'Har subah aur raat ko khaas banane wali Good Morning & Good Night shayari.',
+  },
+  {
+    id: 9,
+    name: 'Motivational & Life',
+    nameHindi: 'मोटिवेशनल और ज़िंदगी शायरी',
+    slug: 'motivational-success-shayari',
+    isAdult: false,
+    pexelsQuery: 'mountain peak sunrise dark',
+    seoTitle: 'Motivational & Life Success Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Inspiring motivational and zindagi shayari in Hindi & Hinglish for WhatsApp status and Reels.',
+    introText:
+      'Hausla badhane aur zindagi mein aage badhne ki prerna dene wali motivational shayari.',
+  },
+  {
+    id: 10,
+    name: 'Maa Baap & Family',
+    nameHindi: 'माँ-बाप और परिवार शायरी',
+    slug: 'maa-baap-family-shayari',
+    isAdult: false,
+    pexelsQuery: 'warm family home light',
+    seoTitle: 'Maa Baap & Family Emotional Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Heart-touching Maa, Papa, and family shayari in Hindi & Hinglish.',
+    introText:
+      'Maa-baap ke pyaar aur parivaar ke rishton ko samarpit bhavuk shayari.',
+  },
+  {
+    id: 11,
+    name: 'Festival & Special Days',
+    nameHindi: 'त्योहार और स्पेशल डेज़ शायरी',
+    slug: 'festival-wishes-shayari',
+    isAdult: false,
+    pexelsQuery: 'diwali lights bokeh night',
+    seoTitle: 'Festival Wishes Shayari (Diwali, Holi, Eid, Valentine) | Vibears',
+    seoDesc:
+      'Best festival shayari wishes in Hindi & Hinglish for Diwali, Holi, Eid, Valentine Week & New Year.',
+    introText:
+      'Har tyohar aur khaas mauke par bhejne ke liye shandaar wishes shayari.',
+  },
+  {
+    id: 12,
+    name: 'Breakup & Tanhai',
+    nameHindi: 'ब्रेकअप और तन्हाई शायरी',
+    slug: 'breakup-dard-shayari',
+    isAdult: false,
+    pexelsQuery: 'dark street night rain',
+    seoTitle: 'Breakup & Tanhai Dard Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Deep breakup and tanhai shayari in Hindi & Hinglish for emotional WhatsApp status & Reels.',
+    introText:
+      'Judai, breakup aur tanhai ke ehsaas ko bayaan karne wali dard bhari shayari.',
+  },
+  // 18+ Spicy Categories
+  {
+    id: 13,
+    name: 'Naughty & Flirty 18+',
+    nameHindi: 'नॉटी और फ्लर्टी शायरी 18+',
+    slug: 'naughty-flirty-shayari-hindi',
+    isAdult: true,
+    pexelsQuery: 'velvet dark neon abstract',
+    seoTitle: 'Naughty & Flirty 18+ Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Bold, witty, and double-meaning 18+ naughty shayari in Hindi & Hinglish. Strictly for adults (18+).',
+    introText:
+      'Sirf adults (18+) ke liye — witty, flirty aur double-meaning shayariyan dark neon card studio ke saath.',
+  },
+  {
+    id: 14,
+    name: 'Double Meaning 18+',
+    nameHindi: 'डबल मीनिंग शायरी 18+',
+    slug: 'double-meaning-shayari-hindi',
+    isAdult: true,
+    pexelsQuery: 'crimson neon abstract',
+    seoTitle: 'Double Meaning 18+ Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Clever double-meaning 18+ shayari in Hindi & Hinglish for adult humor and late-night status.',
+    introText:
+      'Mazedaar aur teekhi double-meaning 18+ shayariyan (sirf adults ke liye).',
+  },
+  {
+    id: 15,
+    name: 'Late Night Romantic 18+',
+    nameHindi: 'लेट नाइट रोमांटिक शायरी 18+',
+    slug: 'late-night-romantic-18-plus',
+    isAdult: true,
+    pexelsQuery: 'dark bedroom neon glow',
+    seoTitle: 'Late Night Romantic 18+ Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Intimate and bold late-night romantic 18+ shayari in Hindi & Hinglish for couples.',
+    introText:
+      'Raat ki gehraai aur bold romance par aadharit 18+ late-night shayari.',
+  },
+  {
+    id: 16,
+    name: 'Non-Veg & Funny 18+',
+    nameHindi: 'नॉन-वेज और फनी शायरी 18+',
+    slug: 'non-veg-funny-shayari-hindi',
+    isAdult: true,
+    pexelsQuery: 'neon party dark',
+    seoTitle: 'Non-Veg & Funny 18+ Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Hilarious non-veg and adult funny shayari in Hindi & Hinglish for friends.',
+    introText:
+      'Doston ke group mein masti ke liye non-veg aur funny 18+ shayariyan.',
+  },
+];
+
+export const FALLBACK_SHAYARIS: ShayariItem[] =
+  initialShayarisData as ShayariItem[];

@@ -1,0 +1,24 @@
+import React, { Suspense } from 'react';
+import { ScriptProvider } from '@/components/ScriptContext';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+
+export default function CleanLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ScriptProvider>
+      <div className="min-h-screen flex flex-col bg-[#060813] bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.18),_transparent_55%)]">
+        <Header brandName="Vibears" isSpicy={false} />
+        <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8">
+          <Suspense fallback={<div className="py-12 text-center text-sm text-zinc-400">Loading...</div>}>
+            {children}
+          </Suspense>
+        </main>
+        <Footer isSpicy={false} />
+      </div>
+    </ScriptProvider>
+  );
+}

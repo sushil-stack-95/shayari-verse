@@ -1,0 +1,166 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Search } from 'lucide-react';
+import type { CategoryItem, ShayariItem } from '@/lib/fallback-data';
+import { ShayariCard } from './ShayariCard';
+import { CardReelStudio } from './CardReelStudio';
+import { useScript } from './ScriptContext';
+
+interface ShayariFeedProps {
+  shayaris: ShayariItem[];
+  categories?: CategoryItem[];
+  activeCategorySlug?: string;
+  watermarkDomain?: string;
+}
+
+export function ShayariFeed({
+  shayaris,
+  categories = [],
+  activeCategorySlug,
+  watermarkDomain = 'vibears.in',
+}: ShayariFeedProps) {
+  const { favorites } = useScript();
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'latest' | 'trending'>('latest');
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(20);
+  const [studioShayari, setStudioShayari] = useState<ShayariItem | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = shayaris.filter((item) => {
+      if (onlyFavorites && !favorites.includes(item.id)) return false;
+      if (!q) return true;
+      return (
+        item.textHindi.toLowerCase().includes(q) ||
+        item.textHinglish.toLowerCase().includes(q) ||
+        item.mood.toLowerCase().includes(q)
+      );
+    });
+    if (sortBy === 'trending') {
+      return [...list].sort(
+        (a, b) =>
+          b.viewsCount + b.sharesCount * 3 - (a.viewsCount + a.sharesCount * 3)
+      );
+    }
+    return list;
+  }, [favorites, onlyFavorites, query, shayaris, sortBy]);
+
+  return (
+    <div className="space-y-6">
+      {/* Category Pills */}
+      {categories.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/"
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition border ${
+              !activeCategorySlug
+                ? 'bg-rose-500 text-white border-rose-500'
+                : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+            }`}
+          >
+            All Shayari
+          </Link>
+          {categories.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/${cat.slug}`}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition border ${
+                activeCategorySlug === cat.slug
+                  ? 'bg-rose-500 text-white border-rose-500'
+                  : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+              }`}
+            >
+              {cat.name}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {/* Search & Favorites Bar */}
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search Hindi, Hinglish or mood..."
+            className="w-full rounded-xl border border-white/10 bg-white/5 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-rose-500/60 focus:outline-none"
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setSortBy((s) => (s === 'latest' ? 'trending' : 'latest'))
+            }
+            className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold border transition cursor-pointer ${
+              sortBy === 'trending'
+                ? 'border-amber-500/60 bg-amber-500/15 text-amber-200'
+                : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+            }`}
+          >
+            {sortBy === 'trending' ? '🔥 Trending' : 'Latest'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOnlyFavorites((v) => !v)}
+            className={`rounded-xl px-4 py-2.5 text-xs font-semibold border transition cursor-pointer ${
+              onlyFavorites
+                ? 'border-rose-500 bg-rose-500/20 text-rose-200'
+                : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+            }`}
+          >
+            {onlyFavorites ? 'Showing Saved Only' : `Saved (${favorites.length})`}
+          </button>
+        </div>
+      </div>
+
+      {/* Cards Grid */}
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-10 text-center text-sm text-zinc-400">
+          No shayari matched your filter. Try clearing your search.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <p className="text-xs text-zinc-400">
+            Showing {Math.min(visibleCount, filtered.length)} of {filtered.length} shayaris
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filtered.slice(0, visibleCount).map((item) => (
+              <ShayariCard
+                key={item.id}
+                shayari={item}
+                onOpenStudio={setStudioShayari}
+                watermarkDomain={watermarkDomain}
+              />
+            ))}
+          </div>
+
+          {visibleCount < filtered.length && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + 20)}
+                className="rounded-xl border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                Load More ({filtered.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <CardReelStudio
+        shayari={studioShayari}
+        onClose={() => setStudioShayari(null)}
+        watermarkDomain={watermarkDomain}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id          Int               @id @default(autoincrement())
+  name        String
+  nameHindi   String            @default("")
+  slug        String            @unique
+  isAdult     Boolean           @default(false)
+  pexelsQuery String            @default("aesthetic romantic dark")
+  seoTitle    String
+  seoDesc     String            @db.Text
+  introText   String?           @db.Text
+  shayaris    ShayariCategory[]
+  createdAt   DateTime          @default(now())
+
+  @@index([isAdult, slug])
+}
+
+model Shayari {
+  id           Int               @id @default(autoincrement())
+  slug         String            @unique
+  contentHash  String            @unique
+  textHindi    String            @db.Text
+  textHinglish String            @db.Text
+  lineCount    Int               @default(2)
+  mood         String
+  isAdult      Boolean           @default(false)
+  status       String            @default("PUBLISHED")
+  viewsCount   Int               @default(0)
+  sharesCount  Int               @default(0)
+  defaultBgUrl String?           @db.Text
+  categories   ShayariCategory[]
+  createdAt    DateTime          @default(now())
+
+  @@index([isAdult, status, lineCount])
+  @@index([mood, isAdult])
+  @@index([createdAt])
+}
+
+model ShayariCategory {
+  shayariId  Int
+  categoryId Int
+  shayari    Shayari  @relation(fields: [shayariId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([shayariId, categoryId])
+}
+
+model StockMediaCache {
+  id               Int      @id @default(autoincrement())
+  query            String
+  mediaType        String   // IMAGE | VIDEO | AUDIO
+  source           String   // PEXELS | PIXABAY | UNSPLASH
+  url              String   @db.Text
+  author           String?
+  downloadLocation String?  @db.Text
+  expiresAt        DateTime
+
+  @@index([query, mediaType, source])
+}
+
+model SiteStat {
+  key   String @id
+  count Int    @default(0)
+}
