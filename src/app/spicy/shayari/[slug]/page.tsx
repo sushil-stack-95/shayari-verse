@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getShayariBySlug, getShayaris } from '@/lib/data';
 import { SPICY_HOSTNAME, SPICY_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
+import { ShayariHeroActions } from '@/components/ShayariHeroActions';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -45,6 +46,8 @@ export default async function SpicyShayariDetailPage({ params }: Props) {
         <p className="whitespace-pre-line text-lg text-zinc-300 leading-relaxed">
           {item.textHinglish}
         </p>
+
+        <ShayariHeroActions shayari={item} watermarkDomain={SPICY_HOSTNAME} />
       </section>
 
       <ShayariFeed

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getShayariBySlug, getShayaris } from '@/lib/data';
 import { CLEAN_HOSTNAME, CLEAN_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
+import { ShayariHeroActions } from '@/components/ShayariHeroActions';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -94,6 +95,8 @@ export default async function ShayariDetailPage({ params }: Props) {
             {item.textHinglish}
           </p>
         </div>
+
+        <ShayariHeroActions shayari={item} watermarkDomain={CLEAN_HOSTNAME} />
       </section>
 
       <section className="space-y-4">
