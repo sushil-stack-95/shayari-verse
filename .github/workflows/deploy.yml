@@ -20,7 +20,7 @@ jobs:
             set -e
             cd /var/www/vibears
             git pull origin main
-            npm ci
+            npm install
             npx prisma generate
             npx prisma db push --skip-generate
             npm run db:seed

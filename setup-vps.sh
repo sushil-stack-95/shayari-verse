@@ -38,7 +38,7 @@ EOF
 fi
 
 echo "=== 5. Installing dependencies, migrating DB & building app ==="
-npm ci
+npm install
 npx prisma generate
 npx prisma db push --skip-generate
 npm run db:seed
