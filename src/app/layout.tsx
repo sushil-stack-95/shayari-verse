@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
-import { Geist, Noto_Sans_Devanagari } from 'next/font/google';
+import {
+  Geist,
+  Kalam,
+  Noto_Sans_Devanagari,
+  Poppins,
+  Tiro_Devanagari_Hindi,
+} from 'next/font/google';
 import './globals.css';
 import { CLEAN_SITE_URL, SITE_NAME } from '@/lib/seo';
 
@@ -12,6 +18,24 @@ const notoDevanagari = Noto_Sans_Devanagari({
   variable: '--font-devanagari',
   subsets: ['devanagari'],
   weight: ['400', '500', '600', '700'],
+});
+
+const kalamFont = Kalam({
+  variable: '--font-kalam',
+  subsets: ['devanagari', 'latin'],
+  weight: ['400', '700'],
+});
+
+const tiroHindi = Tiro_Devanagari_Hindi({
+  variable: '--font-tiro',
+  subsets: ['devanagari', 'latin'],
+  weight: ['400'],
+});
+
+const poppinsFont = Poppins({
+  variable: '--font-poppins',
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
 });
 
 export const metadata: Metadata = {
@@ -51,7 +75,7 @@ export default function RootLayout({
   return (
     <html
       lang="hi"
-      className={`${geistSans.variable} ${notoDevanagari.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${notoDevanagari.variable} ${kalamFont.variable} ${tiroHindi.variable} ${poppinsFont.variable} dark h-full antialiased`}
     >
       <body className="min-h-full bg-[#06060a] text-zinc-100 flex flex-col selection:bg-rose-500/30 selection:text-rose-200">
         {children}

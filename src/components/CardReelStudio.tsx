@@ -90,6 +90,37 @@ function getDefaultThemeIndex(shayari: ShayariItem | null): number {
 
 type AudioPreset = 'none' | 'lofi' | 'piano';
 
+const TEXT_COLORS = [
+  { id: 'white', label: 'White', hex: '#ffffff' },
+  { id: 'gold', label: 'Gold', hex: '#fde047' },
+  { id: 'rose', label: 'Rose', hex: '#fda4af' },
+  { id: 'cyan', label: 'Sky', hex: '#7dd3fc' },
+  { id: 'mint', label: 'Mint', hex: '#6ee7b7' },
+];
+
+const FONT_STYLES = [
+  {
+    id: 'modern',
+    label: 'Modern',
+    stack: '"Geist", "Noto Sans Devanagari", sans-serif',
+  },
+  {
+    id: 'handwritten',
+    label: 'Handwritten',
+    stack: '"Kalam", "Noto Sans Devanagari", cursive',
+  },
+  {
+    id: 'classic',
+    label: 'Classic',
+    stack: '"Tiro Devanagari Hindi", Georgia, serif',
+  },
+  {
+    id: 'bold',
+    label: 'Poppins',
+    stack: '"Poppins", "Noto Sans Devanagari", sans-serif',
+  },
+];
+
 function trackExport(id: number) {
   fetch('/api/track', {
     method: 'POST',
@@ -151,6 +182,8 @@ export function CardReelStudio({
   const [themeIndex, setThemeIndex] = useState(0);
   const [darkness, setDarkness] = useState(0.15);
   const [fontSize, setFontSize] = useState(60);
+  const [textColor, setTextColor] = useState('#ffffff');
+  const [fontStyleId, setFontStyleId] = useState('modern');
   const [authorTag, setAuthorTag] = useState('');
   const [audioPreset, setAudioPreset] = useState<AudioPreset>('lofi');
   const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
@@ -260,9 +293,13 @@ export function CardReelStudio({
 
       const text =
         studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+      const activeFontStack =
+        FONT_STYLES.find((f) => f.id === fontStyleId)?.stack ||
+        FONT_STYLES[0].stack;
+
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = textColor;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(0,0,0,0.65)';
@@ -274,7 +311,7 @@ export function CardReelStudio({
       let wrappedLines: string[] = [];
 
       const computeLines = (size: number) => {
-        ctx.font = `600 ${size}px "Geist", "Noto Sans Devanagari", sans-serif`;
+        ctx.font = `600 ${size}px ${activeFontStack}`;
         const lines: string[] = [];
         for (const rawLine of text.split('\n')) {
           const words = rawLine.split(' ');
@@ -327,8 +364,10 @@ export function CardReelStudio({
       authorTag,
       darkness,
       fontSize,
+      fontStyleId,
       shayari,
       studioScript,
+      textColor,
       themeIndex,
       uploadedImg,
       watermarkDomain,
@@ -415,7 +454,7 @@ export function CardReelStudio({
     };
 
     recorder.start();
-    const durationMs = 5000;
+    const durationMs = 10000;
     const start = performance.now();
 
     const step = async (now: number) => {
@@ -582,6 +621,59 @@ export function CardReelStudio({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Text Color
+                </label>
+                <div className="flex items-center gap-2">
+                  {TEXT_COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setTextColor(c.hex)}
+                      title={c.label}
+                      className={`h-6 w-6 rounded-full border-2 cursor-pointer transition ${
+                        textColor === c.hex
+                          ? 'border-rose-500 scale-110'
+                          : 'border-white/20'
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    value={textColor}
+                    onChange={(e) => setTextColor(e.target.value)}
+                    title="Custom Text Color"
+                    className="h-6 w-7 cursor-pointer rounded bg-transparent border-0 p-0"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Font Style
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {FONT_STYLES.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFontStyleId(f.id)}
+                      className={`rounded-lg px-2.5 py-1 text-xs border cursor-pointer transition ${
+                        fontStyleId === f.id
+                          ? 'border-rose-500 bg-rose-500/20 text-white'
+                          : 'border-white/10 bg-white/5 text-zinc-300'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="flex justify-between text-xs text-zinc-400 mb-1">
@@ -636,7 +728,7 @@ export function CardReelStudio({
                 <Film className="w-4 h-4" />
                 {isRecording
                   ? `Rendering ${recordProgress}%`
-                  : 'Export 5s Reel'}
+                  : 'Export 10s Reel'}
               </button>
             </div>
           </div>
