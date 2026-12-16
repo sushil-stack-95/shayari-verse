@@ -1,9 +1,16 @@
 import React from 'react';
 import Link from 'next/link';
-import { CLEAN_HOSTNAME, SPICY_HOSTNAME } from '@/lib/seo';
+import {
+  CLEAN_HOSTNAME,
+  CLEAN_SITE_URL,
+  SPICY_HOSTNAME,
+  SPICY_SITE_URL,
+} from '@/lib/seo';
 import { PageViewsBadge } from './PageViewsBadge';
 
 export function Footer({ isSpicy = false }: { isSpicy?: boolean }) {
+  const showSpicyLink = process.env.NEXT_PUBLIC_HIDE_SPICY_LINK !== 'true';
+
   return (
     <footer className="mt-auto border-t border-white/10 bg-black/40 py-8 text-xs text-zinc-400">
       <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4">
@@ -12,7 +19,7 @@ export function Footer({ isSpicy = false }: { isSpicy?: boolean }) {
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <PageViewsBadge />
-          {!isSpicy && (
+          {!isSpicy ? (
             <nav className="flex flex-wrap items-center gap-4">
               <Link href="/privacy-policy" className="hover:text-white transition">
                 Privacy Policy
@@ -23,6 +30,24 @@ export function Footer({ isSpicy = false }: { isSpicy?: boolean }) {
               <Link href="/contact" className="hover:text-white transition">
                 Contact
               </Link>
+              {showSpicyLink && (
+                <a
+                  href={SPICY_SITE_URL}
+                  rel="nofollow noopener noreferrer"
+                  className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20 transition"
+                >
+                  🔥 18+ Spicy
+                </a>
+              )}
+            </nav>
+          ) : (
+            <nav className="flex flex-wrap items-center gap-4">
+              <a
+                href={CLEAN_SITE_URL}
+                className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-200 hover:bg-white/10 transition"
+              >
+                ← Clean Shayari
+              </a>
             </nav>
           )}
         </div>
