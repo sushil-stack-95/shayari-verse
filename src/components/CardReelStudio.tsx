@@ -25,18 +25,68 @@ const PRESET_THEMES = [
     glow: 'rgba(244, 63, 94, 0.35)',
   },
   {
+    id: 'rainy-blues',
+    label: 'Rainy Blues',
+    colors: ['#061326', '#0f2942', '#050914'],
+    glow: 'rgba(56, 189, 248, 0.28)',
+  },
+  {
     id: 'royal-gold',
     label: 'Royal Gold',
     colors: ['#0c0a14', '#2e210b', '#09090d'],
-    glow: 'rgba(251, 191, 36, 0.3)',
+    glow: 'rgba(251, 191, 36, 0.34)',
+  },
+  {
+    id: 'emerald-forest',
+    label: 'Emerald Mist',
+    colors: ['#051c17', '#0d3b30', '#040d0b'],
+    glow: 'rgba(52, 211, 153, 0.3)',
   },
   {
     id: 'aurora-night',
     label: 'Aurora Night',
     colors: ['#06152b', '#1e1b4b', '#0b091a'],
-    glow: 'rgba(56, 189, 248, 0.3)',
+    glow: 'rgba(129, 140, 248, 0.34)',
+  },
+  {
+    id: 'tricolor-pride',
+    label: 'Tricolor Pride',
+    colors: ['#4a1d06', '#0b1538', '#062b19'],
+    glow: 'rgba(249, 115, 22, 0.3)',
+  },
+  {
+    id: 'festive-sparkle',
+    label: 'Festive Sparkle',
+    colors: ['#2b082e', '#6d124e', '#422006'],
+    glow: 'rgba(244, 114, 182, 0.35)',
+  },
+  {
+    id: 'crimson-velvet',
+    label: 'Crimson Velvet',
+    colors: ['#1f040b', '#5e0a23', '#0a0306'],
+    glow: 'rgba(225, 29, 72, 0.38)',
+  },
+  {
+    id: 'ocean-dusk',
+    label: 'Ocean Dusk',
+    colors: ['#081c2e', '#134e4a', '#0a0f1f'],
+    glow: 'rgba(45, 212, 191, 0.3)',
   },
 ];
+
+function getDefaultThemeIndex(shayari: ShayariItem | null): number {
+  if (!shayari) return 0;
+  if (shayari.isAdult) return 8; // Crimson Velvet
+  const key = `${shayari.categorySlug || ''} ${shayari.mood}`.toLowerCase();
+  if (/sad|bewafa|breakup|tanhai|alone|emotional/.test(key)) return 2; // Rainy Blues
+  if (/attitude|royal|ghalib|urdu|classic/.test(key)) return 3; // Royal Gold
+  if (/dosti|friend|maa|baap|family|motivat|success/.test(key)) return 4; // Emerald Mist
+  if (/poem|kavita|nazm|morning|night/.test(key)) return 5; // Aurora Night
+  if (/desh|bhakti|patriotic/.test(key)) return 6; // Tricolor Pride
+  if (/festival|birthday|anniversary|funny|comedy/.test(key)) return 7; // Festive Sparkle
+  if (/heart/.test(key)) return 1; // Midnight Rose
+  return 0; // Sunset Glow (Love / Romantic / Couple)
+}
 
 type AudioPreset = 'none' | 'lofi' | 'piano';
 
@@ -112,6 +162,9 @@ export function CardReelStudio({
 
   useEffect(() => {
     setStudioScript(script);
+    if (shayari) {
+      setThemeIndex(getDefaultThemeIndex(shayari));
+    }
   }, [script, shayari]);
 
   useEffect(() => {
