@@ -26,7 +26,7 @@ async function fetchBatch(
   const model = process.env.OPENROUTER_MODEL || 'google/gemini-3.8-flash';
   const isPoem = categorySlug === 'hindi-poems-kavita-shayari';
   const tone = isAdult
-    ? 'Bold, witty, naughty, double-meaning 18+ Hindi/Hinglish shayari (keep it playful/flirty, no extreme hate/slurs).'
+    ? 'Extra bold, passionate, sensual, teasing, and naughty 18+ Hindi/Hinglish shayari for adults (keep it playfully explicit/double-meaning and romantic, no hate speech).'
     : isPoem
       ? 'Soulful, rhythmic, emotional 6 to 10 line Hindi & Hinglish poems/nazms.'
       : 'Original, heart-touching, crisp, relatable Hindi/Hinglish shayari for WhatsApp Status & Reels.';

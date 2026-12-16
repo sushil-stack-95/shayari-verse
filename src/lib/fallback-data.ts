@@ -262,6 +262,45 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
     introText:
       'Mirza Ghalib aur classic Urdu adab ke andaaz mein gehri aur lajawab shayariyan.',
   },
+  {
+    id: 23,
+    name: 'Instagram Captions & Bio',
+    nameHindi: 'इंस्टाग्राम कैप्शन और बायो शायरी',
+    slug: 'instagram-captions-shayari-hindi',
+    isAdult: false,
+    pexelsQuery: 'aesthetic neon portrait street',
+    seoTitle: 'Instagram Captions & Bio Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Trending 1-line and 2-line Instagram captions, reels bio, and aesthetic status in Hindi & Hinglish.',
+    introText:
+      'Instagram Reels aur Posts ke liye sabse trending Hindi & Hinglish captions aur bio lines.',
+  },
+  {
+    id: 24,
+    name: 'Mahadev & Bhakti',
+    nameHindi: 'महादेव और भक्ति शायरी',
+    slug: 'mahadev-bhakti-shayari-hindi',
+    isAdult: false,
+    pexelsQuery: 'himalaya mountains misty sunrise',
+    seoTitle: 'Mahadev, Mahakal & Bhakti Shayari Status in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Powerful Mahadev, Bholenath, and Mahakal status shayari in Hindi & Hinglish for WhatsApp & Reels.',
+    introText:
+      'Har Har Mahadev — Bholenath aur Mahakal bhakti par dil ko chhoo lene wale status.',
+  },
+  {
+    id: 25,
+    name: 'Miss You & Yaad',
+    nameHindi: 'मिस यू और याद शायरी',
+    slug: 'miss-you-yaad-shayari-hindi',
+    isAdult: false,
+    pexelsQuery: 'rainy night window city lights',
+    seoTitle: 'Miss You & Yaad Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Emotional Miss You and Teri Yaad shayari in Hindi & Hinglish for WhatsApp status and Reels.',
+    introText:
+      'Kisi khaas ki yaad aur dooriyon ke ehsaas par dil se likhi Miss You shayari.',
+  },
   // 18+ Spicy Categories
   {
     id: 13,
@@ -314,6 +353,45 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
       'Hilarious non-veg and adult funny shayari in Hindi & Hinglish for friends.',
     introText:
       'Doston ke group mein masti ke liye non-veg aur funny 18+ shayariyan.',
+  },
+  {
+    id: 26,
+    name: 'Hot Husband & Wife 18+',
+    nameHindi: 'हॉट पति-पत्नी रोमांटिक 18+',
+    slug: 'hot-husband-wife-romantic-18-plus',
+    isAdult: true,
+    pexelsQuery: 'velvet crimson candle dark',
+    seoTitle: 'Hot Husband Wife Romantic 18+ Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Bold, passionate, and spicy 18+ husband wife romantic shayari in Hindi & Hinglish.',
+    introText:
+      'Pati-patni ke beech bold, passionate aur spicy romance ke liye 18+ shayariyan.',
+  },
+  {
+    id: 27,
+    name: 'GF BF Hot & Bold 18+',
+    nameHindi: 'गर्लफ्रेंड-बॉयफ्रेंड हॉट शायरी 18+',
+    slug: 'gf-bf-hot-bold-shayari-18-plus',
+    isAdult: true,
+    pexelsQuery: 'dark neon red couple',
+    seoTitle: 'GF BF Hot & Bold 18+ Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Steamy, flirty, and bold 18+ girlfriend boyfriend shayari in Hindi & Hinglish.',
+    introText:
+      'GF aur BF ke liye bold, teasing aur spicy 18+ romantic shayari.',
+  },
+  {
+    id: 28,
+    name: 'Suhagraat & Honeymoon 18+',
+    nameHindi: 'सुहागरात और हनीमून शायरी 18+',
+    slug: 'suhagraat-honeymoon-shayari-18-plus',
+    isAdult: true,
+    pexelsQuery: 'rose petals candle night',
+    seoTitle: 'Suhagraat & Honeymoon Romantic 18+ Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Intimate, sensual, and romantic 18+ Suhagraat & Honeymoon shayari in Hindi & Hinglish.',
+    introText:
+      'Nayi shaadi, suhagraat aur honeymoon ki raat ke liye bold aur sensual 18+ shayari.',
   },
 ];
 
