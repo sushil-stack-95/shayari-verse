@@ -23,9 +23,18 @@ mysql -e "GRANT ALL PRIVILEGES ON vibears.* TO 'vibears_user'@'localhost'; FLUSH
 
 echo "=== 4. Configuring .env if missing ==="
 if [ ! -f .env ]; then
-  cp .env.example .env
-  sed -i "s|mysql://root:password@localhost:3306/vibears|mysql://vibears_user:${DB_PASS}@127.0.0.1:3306/vibears|g" .env
-  echo "IMPORTANT: Edit .env to add your OPENROUTER_API_KEY, AUTH_SECRET, CRON_SECRET, and ADMIN_PASSWORD!"
+  cat <<EOF > .env
+DATABASE_URL="mysql://vibears_user:${DB_PASS}@127.0.0.1:3306/vibears"
+NEXT_PUBLIC_SITE_URL="https://shayari.vibears.in"
+NEXT_PUBLIC_SPICY_URL="https://spicyshayari.vibears.in"
+OPENROUTER_API_KEY=""
+OPENROUTER_MODEL="google/gemini-3.8-flash"
+AUTH_SECRET="$(openssl rand -hex 24)"
+CRON_SECRET="$(openssl rand -hex 24)"
+ADMIN_EMAIL="admin@vibears.in"
+ADMIN_PASSWORD="change-me-strong-password"
+EOF
+  echo "Created .env — update OPENROUTER_API_KEY and ADMIN_PASSWORD when ready!"
 fi
 
 echo "=== 5. Installing dependencies, migrating DB & building app ==="
