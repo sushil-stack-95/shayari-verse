@@ -184,6 +184,84 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
     introText:
       'Judai, breakup aur tanhai ke ehsaas ko bayaan karne wali dard bhari shayari.',
   },
+  {
+    id: 17,
+    name: 'Funny & Comedy',
+    nameHindi: 'फनी और कॉमेडी शायरी',
+    slug: 'funny-comedy-shayari-in-hindi',
+    isAdult: false,
+    pexelsQuery: 'colorful neon party aesthetic',
+    seoTitle: 'Funny & Comedy Shayari in Hindi & Hinglish Jokes | Vibears',
+    seoDesc:
+      'Hilarious funny and comedy shayari in Hindi & Hinglish for friends, WhatsApp groups, and Instagram Reels.',
+    introText:
+      'Hansi-mazaak aur doston ke saath share karne ke liye sabse mazedaar funny & comedy shayari.',
+  },
+  {
+    id: 18,
+    name: 'Hindi Poems & Nazm (10 Line)',
+    nameHindi: 'हिंदी कविता और नज़्म (10 लाइन)',
+    slug: 'hindi-poems-kavita-shayari',
+    isAdult: false,
+    pexelsQuery: 'aesthetic starry night sky moon',
+    seoTitle: 'Hindi Poems, Kavita & Nazm (Up to 10 Lines) in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Read soulful 6 to 10 line Hindi poems, kavita, and nazm in Devanagari and Hinglish. Turn poems into 9:16 Reels.',
+    introText:
+      'Dil ko chhoo lene wali 6 se 10 line ki khoobsurat Hindi & Hinglish poems aur nazmein.',
+  },
+  {
+    id: 19,
+    name: 'Alone & Emotional',
+    nameHindi: 'अकेलापन और इमोशनल शायरी',
+    slug: 'alone-emotional-shayari-in-hindi',
+    isAdult: false,
+    pexelsQuery: 'misty forest night alone',
+    seoTitle: 'Alone & Emotional Shayari in Hindi & Hinglish Status | Vibears',
+    seoDesc:
+      'Deep alone and emotional shayari in Hindi & Hinglish for WhatsApp status and moody 9:16 Reels.',
+    introText:
+      'Akelepan aur khamosh jazbaaton ko bayaan karne wali gehri emotional shayari.',
+  },
+  {
+    id: 20,
+    name: 'Desh Bhakti & Patriotic',
+    nameHindi: 'देश भक्ति शायरी',
+    slug: 'desh-bhakti-patriotic-shayari',
+    isAdult: false,
+    pexelsQuery: 'india flag tricolor sky',
+    seoTitle: 'Desh Bhakti Shayari in Hindi & Hinglish | Patriotic Status | Vibears',
+    seoDesc:
+      'Proud Desh Bhakti and patriotic shayari in Hindi & Hinglish for Republic Day, Independence Day & status.',
+    introText:
+      'Watan se mohabbat aur garv jagane wali Desh Bhakti shayari Hindi aur Hinglish mein.',
+  },
+  {
+    id: 21,
+    name: 'Birthday & Anniversary',
+    nameHindi: 'जन्मदिन और सालगिरह शायरी',
+    slug: 'birthday-anniversary-shayari',
+    isAdult: false,
+    pexelsQuery: 'birthday celebration sparklers night',
+    seoTitle: 'Birthday & Anniversary Shayari Wishes in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Best Happy Birthday and Marriage Anniversary shayari wishes in Hindi & Hinglish with photo cards.',
+    introText:
+      'Apno ke Birthday aur Anniversary ko khaas banane ke liye pyaari wishes shayari.',
+  },
+  {
+    id: 22,
+    name: 'Classic Urdu & Ghalib',
+    nameHindi: 'क्लासिक उर्दू और ग़ालिब शायरी',
+    slug: 'classic-urdu-ghalib-shayari',
+    isAdult: false,
+    pexelsQuery: 'vintage library candle aesthetic',
+    seoTitle: 'Classic Urdu & Mirza Ghalib Style Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Timeless classic Urdu sher and Ghalib-inspired shayari in Hindi & Hinglish.',
+    introText:
+      'Mirza Ghalib aur classic Urdu adab ke andaaz mein gehri aur lajawab shayariyan.',
+  },
   // 18+ Spicy Categories
   {
     id: 13,

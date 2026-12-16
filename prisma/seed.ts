@@ -104,6 +104,17 @@ async function main() {
     });
   }
 
+  // Normalize inflated legacy initial page_views count to 1,000 base
+  const pageViewStat = await prisma.siteStat.findUnique({
+    where: { key: 'page_views' },
+  });
+  if (pageViewStat && pageViewStat.count > 100000) {
+    await prisma.siteStat.update({
+      where: { key: 'page_views' },
+      data: { count: 1000 },
+    });
+  }
+
   console.log(
     `Seed completed: ${FALLBACK_CATEGORIES.length} categories, ${shayariRows.length} shayaris.`
   );

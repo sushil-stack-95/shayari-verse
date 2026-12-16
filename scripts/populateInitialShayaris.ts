@@ -14,6 +14,7 @@ interface RawGenItem {
 }
 
 async function fetchBatch(
+  categorySlug: string,
   categoryName: string,
   isAdult: boolean,
   batchNum: number,
@@ -23,14 +24,21 @@ async function fetchBatch(
   if (!apiKey) throw new Error('OPENROUTER_API_KEY missing in .env');
 
   const model = process.env.OPENROUTER_MODEL || 'google/gemini-3.8-flash';
+  const isPoem = categorySlug === 'hindi-poems-kavita-shayari';
   const tone = isAdult
     ? 'Bold, witty, naughty, double-meaning 18+ Hindi/Hinglish shayari (keep it playful/flirty, no extreme hate/slurs).'
-    : 'Original, heart-touching, crisp, relatable Hindi/Hinglish shayari for WhatsApp Status & Reels.';
+    : isPoem
+      ? 'Soulful, rhythmic, emotional 6 to 10 line Hindi & Hinglish poems/nazms.'
+      : 'Original, heart-touching, crisp, relatable Hindi/Hinglish shayari for WhatsApp Status & Reels.';
 
-  const prompt = `Generate ${count} completely unique, fresh ${categoryName} shayaris (Batch #${batchNum}).
+  const lineRule = isPoem
+    ? 'Each item MUST have "textHindi" (Devanagari Hindi, 6 to 10 lines separated by \\n), "textHinglish" (Roman Hinglish, 6 to 10 lines separated by \\n), "lineCount" (between 6 and 10), and "shortTitle" (3-5 English/Hinglish words).'
+    : 'Each item must have "textHindi" (Devanagari Hindi, 2 lines separated by \\n), "textHinglish" (Roman Hinglish, 2 lines separated by \\n), "lineCount" (2 or 4), and "shortTitle" (3-5 English/Hinglish words).';
+
+  const prompt = `Generate ${count} completely unique, fresh ${categoryName} items (Batch #${batchNum}).
 Tone: ${tone}
 Rules:
-1. Each item must have "textHindi" (Devanagari Hindi, 2 lines separated by \\n), "textHinglish" (Roman Hinglish, 2 lines separated by \\n), "lineCount" (2 or 4), and "shortTitle" (3-5 English/Hinglish words).
+1. ${lineRule}
 2. Avoid repeating common clichés.
 3. Return ONLY a JSON object: {"items": [...]}.`;
 
@@ -95,14 +103,21 @@ async function main() {
     let needed = TARGET_PER_CATEGORY - currentCount;
     let batchNum = 1;
     let retries = 0;
+    const catBatchSize = cat.slug === 'hindi-poems-kavita-shayari' ? 20 : BATCH_SIZE;
 
     while (needed > 0 && retries < 6) {
-      const reqCount = Math.min(BATCH_SIZE, needed + 5);
+      const reqCount = Math.min(catBatchSize, needed + 3);
       console.log(
         `[Generating] ${cat.slug}: batch ${batchNum} (need ${needed} more)...`
       );
       try {
-        const items = await fetchBatch(cat.name, cat.isAdult, batchNum, reqCount);
+        const items = await fetchBatch(
+          cat.slug,
+          cat.name,
+          cat.isAdult,
+          batchNum,
+          reqCount
+        );
         let addedInBatch = 0;
 
         for (const item of items) {

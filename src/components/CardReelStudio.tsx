@@ -212,30 +212,44 @@ export function CardReelStudio({
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `600 ${fontSize}px "Geist", "Noto Sans Devanagari", sans-serif`;
       ctx.shadowColor = 'rgba(0,0,0,0.65)';
       ctx.shadowBlur = 18;
 
       const maxWidth = width - 160;
-      const rawLines = text.split('\n');
-      const wrappedLines: string[] = [];
+      const maxTextHeight = height - 360;
+      let activeFontSize = fontSize;
+      let wrappedLines: string[] = [];
 
-      for (const rawLine of rawLines) {
-        const words = rawLine.split(' ');
-        let current = '';
-        for (const word of words) {
-          const test = current ? `${current} ${word}` : word;
-          if (ctx.measureText(test).width > maxWidth && current) {
-            wrappedLines.push(current);
-            current = word;
-          } else {
-            current = test;
+      const computeLines = (size: number) => {
+        ctx.font = `600 ${size}px "Geist", "Noto Sans Devanagari", sans-serif`;
+        const lines: string[] = [];
+        for (const rawLine of text.split('\n')) {
+          const words = rawLine.split(' ');
+          let current = '';
+          for (const word of words) {
+            const test = current ? `${current} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth && current) {
+              lines.push(current);
+              current = word;
+            } else {
+              current = test;
+            }
           }
+          if (current) lines.push(current);
         }
-        if (current) wrappedLines.push(current);
+        return lines;
+      };
+
+      wrappedLines = computeLines(activeFontSize);
+      while (
+        wrappedLines.length * (activeFontSize * 1.48) > maxTextHeight &&
+        activeFontSize > 26
+      ) {
+        activeFontSize -= 2;
+        wrappedLines = computeLines(activeFontSize);
       }
 
-      const lineHeight = fontSize * 1.55;
+      const lineHeight = activeFontSize * 1.48;
       const totalHeight = wrappedLines.length * lineHeight;
       const startY = height / 2 - totalHeight / 2 + lineHeight / 2;
 

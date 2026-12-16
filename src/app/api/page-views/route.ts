@@ -1,13 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { FALLBACK_SHAYARIS } from '@/lib/fallback-data';
 
-const INITIAL_VIEWS = FALLBACK_SHAYARIS.reduce(
-  (sum, s) => sum + s.viewsCount,
-  0
-);
+const BASE_PAGE_VIEWS = 1000;
 
-let memoryViews = INITIAL_VIEWS || 18420;
+let memoryViews = BASE_PAGE_VIEWS;
 
 export async function GET() {
   if (!process.env.DATABASE_URL) {
@@ -18,7 +14,7 @@ export async function GET() {
     const stat = await prisma.siteStat.findUnique({
       where: { key: 'page_views' },
     });
-    return NextResponse.json({ views: stat?.count ?? memoryViews });
+    return NextResponse.json({ views: stat?.count ?? BASE_PAGE_VIEWS });
   } catch {
     return NextResponse.json({ views: memoryViews });
   }
@@ -34,7 +30,7 @@ export async function POST() {
     const stat = await prisma.siteStat.upsert({
       where: { key: 'page_views' },
       update: { count: { increment: 1 } },
-      create: { key: 'page_views', count: memoryViews + 1 },
+      create: { key: 'page_views', count: BASE_PAGE_VIEWS + 1 },
     });
     return NextResponse.json({ views: stat.count });
   } catch {
