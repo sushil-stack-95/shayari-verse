@@ -119,7 +119,7 @@ export function ShareModal({
 
   const platforms = [
     {
-      name: 'WhatsApp (Choose App)',
+      name: 'WhatsApp (Text + Link Preview)',
       color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
       onClick: () => {
         onTrackShare();
@@ -196,8 +196,8 @@ export function ShareModal({
           >
             <ImageIcon className="w-4 h-4" />
             {sharingImage
-              ? 'Preparing Card Image...'
-              : 'Share Image + Link (ShareChat Style)'}
+              ? 'Preparing Full Card Image...'
+              : 'Send Full Image + Link (ShareChat Style)'}
           </button>
 
           {hasNativeShare && (

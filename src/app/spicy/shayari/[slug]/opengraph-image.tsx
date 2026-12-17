@@ -58,12 +58,14 @@ export default async function OpenGraphImage({
 
         <div
           style={{
-            fontSize: 44,
+            fontSize: 36,
             fontWeight: 700,
             lineHeight: 1.45,
             whiteSpace: 'pre-wrap',
             textAlign: 'center',
             margin: 'auto 0',
+            padding: '0 40px',
+            wordBreak: 'break-word',
           }}
         >
           {text}
