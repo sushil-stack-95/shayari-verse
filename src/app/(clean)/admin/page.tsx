@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { LogOut, Shield, Sparkles, Trash2 } from 'lucide-react';
 import type { UserRole } from '@/lib/rbac';
+import { FALLBACK_CATEGORIES } from '@/lib/fallback-data';
 
 interface SessionUser {
   userId: number;
@@ -29,6 +30,11 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState('');
   const [shayaris, setShayaris] = useState<AdminShayari[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
+  const [showSpicyLink, setShowSpicyLink] = useState(true);
+  const [selectedCatSlug, setSelectedCatSlug] = useState(
+    FALLBACK_CATEGORIES[0].slug
+  );
+  const [filterType, setFilterType] = useState<'all' | 'clean' | 'spicy'>('all');
 
   const loadData = useCallback(async () => {
     const meRes = await fetch('/api/auth/me');
@@ -40,10 +46,19 @@ export default function AdminDashboardPage() {
     const meData = (await meRes.json()) as { user: SessionUser };
     setUser(meData.user);
 
-    const listRes = await fetch('/api/admin/shayaris');
+    const [listRes, settingsRes] = await Promise.all([
+      fetch('/api/admin/shayaris'),
+      fetch('/api/settings'),
+    ]);
     if (listRes.ok) {
       const listData = (await listRes.json()) as { shayaris: AdminShayari[] };
       setShayaris(listData.shayaris);
+    }
+    if (settingsRes.ok) {
+      const sData = (await settingsRes.json()) as { showSpicyLink?: boolean };
+      if (typeof sData.showSpicyLink === 'boolean') {
+        setShowSpicyLink(sData.showSpicyLink);
+      }
     }
     setLoading(false);
   }, []);
@@ -99,15 +114,38 @@ export default function AdminDashboardPage() {
   };
 
   const handleRunCron = async () => {
-    setStatusMsg('Running AI Generator...');
+    const cat = FALLBACK_CATEGORIES.find((c) => c.slug === selectedCatSlug);
+    setStatusMsg(`Running AI Generator for ${cat?.name || selectedCatSlug}...`);
     const res = await fetch('/api/cron/daily', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ count: 5 }),
+      body: JSON.stringify({
+        categorySlug: selectedCatSlug,
+        mood: cat?.name.split('&')[0].trim() || 'Heart Touching',
+        isAdult: Boolean(cat?.isAdult),
+        count: 10,
+      }),
     });
     const data = (await res.json()) as { ok?: boolean; error?: string };
     setStatusMsg(res.ok ? 'Generated & indexed new shayaris!' : data.error || 'Failed');
     if (res.ok) await loadData();
+  };
+
+  const handleToggleSpicyLink = async () => {
+    const next = !showSpicyLink;
+    const res = await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ showSpicyLink: next }),
+    });
+    if (res.ok) {
+      setShowSpicyLink(next);
+      setStatusMsg(
+        next
+          ? '18+ Spicy link is now VISIBLE in website footer.'
+          : '18+ Spicy link is now HIDDEN from website footer (AdSense-safe).'
+      );
+    }
   };
 
   if (loading) {
@@ -167,16 +205,41 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleSpicyLink}
+            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer transition ${
+              showSpicyLink
+                ? 'border-rose-500/40 bg-rose-500/20 text-rose-200'
+                : 'border-white/10 bg-white/5 text-zinc-300'
+            }`}
+          >
+            {showSpicyLink ? '🔥 18+ Footer Link: ON' : '18+ Footer Link: OFF'}
+          </button>
+
           {user.role === 'ADMIN' && (
-            <button
-              type="button"
-              onClick={handleRunCron}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-bold text-white cursor-pointer hover:opacity-90"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Run AI Generator
-            </button>
+            <>
+              <select
+                value={selectedCatSlug}
+                onChange={(e) => setSelectedCatSlug(e.target.value)}
+                className="rounded-xl border border-white/15 bg-[#0d0d14] px-3 py-2 text-xs text-zinc-200"
+              >
+                {FALLBACK_CATEGORIES.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.isAdult ? `[18+] ${c.name}` : c.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={handleRunCron}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-bold text-white cursor-pointer hover:opacity-90"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Generate 10
+              </button>
+            </>
           )}
           <button
             type="button"
@@ -189,6 +252,23 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      <div className="flex items-center gap-2">
+        {(['all', 'clean', 'spicy'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setFilterType(t)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer capitalize ${
+              filterType === t
+                ? 'border-rose-500 bg-rose-500/20 text-white'
+                : 'border-white/10 bg-white/5 text-zinc-400'
+            }`}
+          >
+            {t === 'spicy' ? '🔥 18+ Spicy' : t}
+          </button>
+        ))}
+      </div>
+
       {statusMsg && (
         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-zinc-200">
           {statusMsg}
@@ -196,7 +276,13 @@ export default function AdminDashboardPage() {
       )}
 
       <div className="space-y-3">
-        {shayaris.map((item) => (
+        {shayaris
+          .filter((item) => {
+            if (filterType === 'clean') return !item.isAdult;
+            if (filterType === 'spicy') return item.isAdult;
+            return true;
+          })
+          .map((item) => (
           <div
             key={item.id}
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4"

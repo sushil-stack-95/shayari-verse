@@ -13,13 +13,25 @@ import { PageViewsBadge } from './PageViewsBadge';
 
 export function Footer({ isSpicy = false }: { isSpicy?: boolean }) {
   const [inApp, setInApp] = useState(false);
+  const [spicyEnabled, setSpicyEnabled] = useState(
+    process.env.NEXT_PUBLIC_HIDE_SPICY_LINK !== 'true'
+  );
 
   useEffect(() => {
     setInApp(isCapacitorApp());
-  }, []);
+    if (!isSpicy) {
+      fetch('/api/settings')
+        .then((r) => r.json())
+        .then((data: { showSpicyLink?: boolean }) => {
+          if (typeof data.showSpicyLink === 'boolean') {
+            setSpicyEnabled(data.showSpicyLink);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isSpicy]);
 
-  const showSpicyLink =
-    !inApp && process.env.NEXT_PUBLIC_HIDE_SPICY_LINK !== 'true';
+  const showSpicyLink = !inApp && spicyEnabled;
 
   return (
     <footer className="mt-auto border-t border-white/10 bg-black/40 py-8 text-xs text-zinc-400">
