@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Film, ImagePlus, Languages, Music, Share2, User, X } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import { getDefaultThemeIndex, PRESET_THEMES } from '@/lib/card-themes';
+import { exportWhatsAppMp4 } from '@/lib/mp4-exporter';
 import { saveMediaFile, shareMediaFile } from '@/lib/native-bridge';
 import { useScript, type ScriptMode } from './ScriptContext';
 
@@ -359,7 +360,60 @@ export function CardReelStudio({
 
   const recordReel = async (shareAfter: boolean) => {
     const canvas = canvasRef.current;
-    if (!canvas || typeof MediaRecorder === 'undefined') return;
+    if (!canvas) return;
+
+    setIsRecording(true);
+    setRecordProgress(0);
+
+    const finishWithBlob = async (blob: Blob, ext: string, mimeType: string) => {
+      const filename = `${shayari.slug}-reel.${ext}`;
+      if (shareAfter) {
+        const activeText =
+          studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+        const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
+        const file = new File([blob], filename, { type: mimeType });
+        const shared = await shareMediaFile(file, activeText, shareUrl);
+        if (!shared) {
+          await saveMediaFile(blob, filename);
+          await navigator.clipboard
+            ?.writeText(`${activeText}\n\n${shareUrl}`)
+            .catch(() => {});
+          setShareHint('Video downloaded & link copied! Ready to share.');
+          setTimeout(() => setShareHint(''), 3000);
+        }
+      } else {
+        await saveMediaFile(blob, filename);
+      }
+
+      setIsRecording(false);
+      setRecordProgress(0);
+      trackExport(shayari.id);
+    };
+
+    // 1. Primary: Encode true H.264 + AAC .mp4 via WebCodecs (WhatsApp-compatible)
+    try {
+      const mp4Result = await exportWhatsAppMp4({
+        sourceCanvas: canvas,
+        aspect,
+        durationSeconds: 10,
+        fps: 30,
+        audioPreset,
+        drawFrame,
+        onProgress: setRecordProgress,
+      });
+      if (mp4Result) {
+        await finishWithBlob(mp4Result.blob, 'mp4', 'video/mp4');
+        return;
+      }
+    } catch (err) {
+      console.warn('WebCodecs MP4 export failed, falling back to MediaRecorder:', err);
+    }
+
+    // 2. Fallback: MediaRecorder
+    if (typeof MediaRecorder === 'undefined') {
+      setIsRecording(false);
+      return;
+    }
 
     const mimeTypes = [
       'video/mp4;codecs=avc1',
@@ -369,10 +423,10 @@ export function CardReelStudio({
     ];
     const mimeType =
       mimeTypes.find((t) => MediaRecorder.isTypeSupported(t)) || '';
-    if (!mimeType) return;
-
-    setIsRecording(true);
-    setRecordProgress(0);
+    if (!mimeType) {
+      setIsRecording(false);
+      return;
+    }
 
     const videoStream = canvas.captureStream(30);
     const ambient = createAmbientAudioTrack(audioPreset);
@@ -396,29 +450,7 @@ export function CardReelStudio({
       ambient?.stop();
       const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type: mimeType });
-      const filename = `${shayari.slug}-reel.${ext}`;
-
-      if (shareAfter) {
-        const activeText =
-          studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
-        const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
-        const file = new File([blob], filename, { type: mimeType });
-        const shared = await shareMediaFile(file, activeText, shareUrl);
-        if (!shared) {
-          await saveMediaFile(blob, filename);
-          await navigator.clipboard
-            ?.writeText(`${activeText}\n\n${shareUrl}`)
-            .catch(() => {});
-          setShareHint('Video downloaded & link copied! Ready to share.');
-          setTimeout(() => setShareHint(''), 3000);
-        }
-      } else {
-        await saveMediaFile(blob, filename);
-      }
-
-      setIsRecording(false);
-      setRecordProgress(0);
-      trackExport(shayari.id);
+      await finishWithBlob(blob, ext, mimeType);
     };
 
     recorder.start();
