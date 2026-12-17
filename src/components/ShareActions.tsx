@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Copy, Image as ImageIcon, Share2, X } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import { generateShayariCardPngFile } from '@/lib/card-themes';
@@ -44,8 +45,13 @@ export function ShareModal({
 }: ShareModalProps) {
   const [copied, setCopied] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  if (!open) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!open || !mounted) return null;
 
   const fullMessage = `${text}\n\n— Read & make Reels on ${shareUrl}`;
 
@@ -161,9 +167,9 @@ export function ShareModal({
   const hasNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -235,6 +241,7 @@ export function ShareModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, Film, ImagePlus, Languages, Music, Share2, User, X } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import { getDefaultThemeIndex, PRESET_THEMES } from '@/lib/card-themes';
@@ -116,6 +117,11 @@ export function CardReelStudio({
   const [isRecording, setIsRecording] = useState(false);
   const [recordProgress, setRecordProgress] = useState(0);
   const [shareHint, setShareHint] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -305,7 +311,7 @@ export function CardReelStudio({
     void drawFrame(1, 0);
   }, [drawFrame]);
 
-  if (!shayari) return null;
+  if (!shayari || !mounted) return null;
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -475,8 +481,8 @@ export function CardReelStudio({
     requestAnimationFrame(step);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md overflow-y-auto">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md overflow-y-auto">
       <div className="relative w-full max-w-4xl rounded-3xl border border-white/15 bg-[#0d0d14] p-5 sm:p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
           <div>
@@ -760,6 +766,7 @@ export function CardReelStudio({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
