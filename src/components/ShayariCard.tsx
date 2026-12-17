@@ -151,8 +151,10 @@ export function ShayariCard({
       <ShareModal
         open={shareOpen}
         onClose={() => setShareOpen(false)}
+        shayari={shayari}
         text={text}
         shareUrl={shareUrl}
+        watermarkDomain={watermarkDomain}
         onTrackShare={trackShare}
       />
     </article>

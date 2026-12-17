@@ -1,13 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Copy, Share2, X } from 'lucide-react';
+import { Check, Copy, Image as ImageIcon, Share2, X } from 'lucide-react';
+import type { ShayariItem } from '@/lib/fallback-data';
+import { generateShayariCardPngFile } from '@/lib/card-themes';
 
 interface ShareModalProps {
   open: boolean;
   onClose: () => void;
+  shayari: ShayariItem;
   text: string;
   shareUrl: string;
+  watermarkDomain: string;
   onTrackShare: () => void;
 }
 
@@ -18,7 +22,6 @@ export function openWhatsAppChooser(msg: string) {
     /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   if (isMobile) {
-    // whatsapp://send triggers Android's native app chooser when 2 WhatsApps (e.g. WhatsApp + Business/Dual) are installed
     window.location.href = `whatsapp://send?text=${encoded}`;
   } else {
     window.open(
@@ -32,17 +35,65 @@ export function openWhatsAppChooser(msg: string) {
 export function ShareModal({
   open,
   onClose,
+  shayari,
   text,
   shareUrl,
+  watermarkDomain,
   onTrackShare,
 }: ShareModalProps) {
   const [copied, setCopied] = useState(false);
+  const [sharingImage, setSharingImage] = useState(false);
 
   if (!open) return null;
 
   const fullMessage = `${text}\n\n— Read & make Reels on ${shareUrl}`;
 
-  const handleNativeShare = async () => {
+  const handleShareImageAndLink = async () => {
+    setSharingImage(true);
+    try {
+      const file = await generateShayariCardPngFile(
+        shayari,
+        text,
+        watermarkDomain
+      );
+
+      if (
+        file &&
+        typeof navigator !== 'undefined' &&
+        navigator.share &&
+        navigator.canShare?.({ files: [file] })
+      ) {
+        await navigator.share({
+          files: [file],
+          title: 'Vibears Shayari',
+          text: `${text}\n\n${shareUrl}`,
+        });
+        onTrackShare();
+        onClose();
+        return;
+      }
+
+      // Desktop fallback: download PNG image + copy link
+      if (file) {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${shayari.slug}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      }
+      await navigator.clipboard?.writeText(fullMessage).catch(() => {});
+      onTrackShare();
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // User cancelled share sheet
+    } finally {
+      setSharingImage(false);
+    }
+  };
+
+  const handleNativeTextShare = async () => {
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
@@ -53,7 +104,7 @@ export function ShareModal({
         onTrackShare();
         onClose();
       } catch {
-        // User cancelled native share
+        // User cancelled
       }
     }
   };
@@ -140,14 +191,26 @@ export function ShareModal({
         </div>
 
         <div className="grid grid-cols-1 gap-2.5">
+          <button
+            type="button"
+            onClick={handleShareImageAndLink}
+            disabled={sharingImage}
+            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-rose-500/25 cursor-pointer hover:opacity-95 disabled:opacity-60"
+          >
+            <ImageIcon className="w-4 h-4" />
+            {sharingImage
+              ? 'Preparing Card Image...'
+              : 'Share Image + Link (ShareChat Style)'}
+          </button>
+
           {hasNativeShare && (
             <button
               type="button"
-              onClick={handleNativeShare}
-              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-rose-500/20 cursor-pointer hover:opacity-95"
+              onClick={handleNativeTextShare}
+              className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-zinc-100 cursor-pointer hover:bg-white/10"
             >
-              <Share2 className="w-4 h-4" />
-              All Apps (WhatsApp / Dual App / Insta / More)
+              <Share2 className="w-4 h-4 text-rose-400" />
+              All Apps (Link Preview)
             </button>
           )}
 
@@ -170,7 +233,7 @@ export function ShareModal({
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
-                Copied with Link!
+                Image / Text &amp; Link Ready!
               </>
             ) : (
               <>

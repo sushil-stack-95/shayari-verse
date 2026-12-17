@@ -149,8 +149,10 @@ export function ShayariHeroActions({
       <ShareModal
         open={shareOpen}
         onClose={() => setShareOpen(false)}
+        shayari={shayari}
         text={activeText}
         shareUrl={shareUrl}
+        watermarkDomain={watermarkDomain}
         onTrackShare={trackShare}
       />
     </>
