@@ -83,9 +83,9 @@ export async function saveMediaFile(
 }
 
 /**
- * Shares an image File + text/link natively via Capacitor (Android) or Web Share API.
+ * Shares an image or video File + text/link natively via Capacitor (Android) or Web Share API.
  */
-export async function shareImageWithText(
+export async function shareMediaFile(
   file: File,
   text: string,
   shareUrl: string
@@ -108,7 +108,7 @@ export async function shareImageWithText(
         title: 'Vibears Shayari',
         text: `${text}\n\n${shareUrl}`,
         files: [saved.uri],
-        dialogTitle: 'Share Shayari Card',
+        dialogTitle: 'Share Shayari Card / Reel',
       });
       return true;
     } catch {
@@ -121,13 +121,19 @@ export async function shareImageWithText(
     navigator.share &&
     navigator.canShare?.({ files: [file] })
   ) {
-    await navigator.share({
-      files: [file],
-      title: 'Vibears Shayari',
-      text: `${text}\n\n${shareUrl}`,
-    });
-    return true;
+    try {
+      await navigator.share({
+        files: [file],
+        title: 'Vibears Shayari',
+        text: `${text}\n\n${shareUrl}`,
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   return false;
 }
+
+export const shareImageWithText = shareMediaFile;

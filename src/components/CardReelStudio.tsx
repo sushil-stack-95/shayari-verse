@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, Film, ImagePlus, Languages, Music, User, X } from 'lucide-react';
+import { Download, Film, ImagePlus, Languages, Music, Share2, User, X } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import { getDefaultThemeIndex, PRESET_THEMES } from '@/lib/card-themes';
-import { saveMediaFile } from '@/lib/native-bridge';
+import { saveMediaFile, shareMediaFile } from '@/lib/native-bridge';
 import { useScript, type ScriptMode } from './ScriptContext';
 
 interface CardReelStudioProps {
@@ -114,6 +114,7 @@ export function CardReelStudio({
   const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordProgress, setRecordProgress] = useState(0);
+  const [shareHint, setShareHint] = useState('');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -328,7 +329,35 @@ export function CardReelStudio({
     }, 'image/png');
   };
 
-  const handleDownloadReel = async () => {
+  const handleSharePng = async () => {
+    await drawFrame(1, 0);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const activeText =
+      studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+    const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
+
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File(
+        [blob],
+        `${shayari.slug}-${aspect.replace(':', 'x')}.png`,
+        { type: 'image/png' }
+      );
+      const shared = await shareMediaFile(file, activeText, shareUrl);
+      if (!shared) {
+        await saveMediaFile(blob, file.name);
+        await navigator.clipboard
+          ?.writeText(`${activeText}\n\n${shareUrl}`)
+          .catch(() => {});
+        setShareHint('PNG downloaded & link copied! Ready to post on social media.');
+        setTimeout(() => setShareHint(''), 3000);
+      }
+      trackExport(shayari.id);
+    }, 'image/png');
+  };
+
+  const recordReel = async (shareAfter: boolean) => {
     const canvas = canvasRef.current;
     if (!canvas || typeof MediaRecorder === 'undefined') return;
 
@@ -363,11 +392,30 @@ export function CardReelStudio({
       if (ev.data.size > 0) chunks.push(ev.data);
     };
 
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       ambient?.stop();
       const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type: mimeType });
-      void saveMediaFile(blob, `${shayari.slug}-reel.${ext}`);
+      const filename = `${shayari.slug}-reel.${ext}`;
+
+      if (shareAfter) {
+        const activeText =
+          studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+        const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
+        const file = new File([blob], filename, { type: mimeType });
+        const shared = await shareMediaFile(file, activeText, shareUrl);
+        if (!shared) {
+          await saveMediaFile(blob, filename);
+          await navigator.clipboard
+            ?.writeText(`${activeText}\n\n${shareUrl}`)
+            .catch(() => {});
+          setShareHint('Video downloaded & link copied! Ready to share.');
+          setTimeout(() => setShareHint(''), 3000);
+        }
+      } else {
+        await saveMediaFile(blob, filename);
+      }
+
       setIsRecording(false);
       setRecordProgress(0);
       trackExport(shayari.id);
@@ -641,7 +689,7 @@ export function CardReelStudio({
 
               <button
                 type="button"
-                onClick={handleDownloadReel}
+                onClick={() => void recordReel(false)}
                 disabled={isRecording}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 text-white px-4 py-3 text-sm font-bold shadow-lg shadow-rose-500/25 hover:opacity-95 transition cursor-pointer disabled:opacity-60"
               >
@@ -650,7 +698,33 @@ export function CardReelStudio({
                   ? `Rendering ${recordProgress}%`
                   : 'Export 10s Reel'}
               </button>
+
+              <button
+                type="button"
+                onClick={handleSharePng}
+                disabled={isRecording}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-200 px-4 py-2.5 text-xs font-bold hover:bg-emerald-500/25 transition cursor-pointer disabled:opacity-50"
+              >
+                <Share2 className="w-4 h-4" />
+                Share PNG
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void recordReel(true)}
+                disabled={isRecording}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-200 px-4 py-2.5 text-xs font-bold hover:bg-sky-500/25 transition cursor-pointer disabled:opacity-50"
+              >
+                <Share2 className="w-4 h-4" />
+                {isRecording ? `Preparing ${recordProgress}%` : 'Share 10s Video'}
+              </button>
             </div>
+
+            {shareHint && (
+              <p className="text-center text-xs font-medium text-emerald-300">
+                {shareHint}
+              </p>
+            )}
           </div>
         </div>
       </div>
