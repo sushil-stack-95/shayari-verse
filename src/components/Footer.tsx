@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   CLEAN_HOSTNAME,
@@ -6,10 +8,18 @@ import {
   SPICY_HOSTNAME,
   SPICY_SITE_URL,
 } from '@/lib/seo';
+import { isCapacitorApp } from '@/lib/native-bridge';
 import { PageViewsBadge } from './PageViewsBadge';
 
 export function Footer({ isSpicy = false }: { isSpicy?: boolean }) {
-  const showSpicyLink = process.env.NEXT_PUBLIC_HIDE_SPICY_LINK !== 'true';
+  const [inApp, setInApp] = useState(false);
+
+  useEffect(() => {
+    setInApp(isCapacitorApp());
+  }, []);
+
+  const showSpicyLink =
+    !inApp && process.env.NEXT_PUBLIC_HIDE_SPICY_LINK !== 'true';
 
   return (
     <footer className="mt-auto border-t border-white/10 bg-black/40 py-8 text-xs text-zinc-400">

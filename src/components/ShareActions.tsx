@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Check, Copy, Image as ImageIcon, Share2, X } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import { generateShayariCardPngFile } from '@/lib/card-themes';
+import { shareImageWithText } from '@/lib/native-bridge';
 
 interface ShareModalProps {
   open: boolean;
@@ -57,17 +58,7 @@ export function ShareModal({
         watermarkDomain
       );
 
-      if (
-        file &&
-        typeof navigator !== 'undefined' &&
-        navigator.share &&
-        navigator.canShare?.({ files: [file] })
-      ) {
-        await navigator.share({
-          files: [file],
-          title: 'Vibears Shayari',
-          text: `${text}\n\n${shareUrl}`,
-        });
+      if (file && (await shareImageWithText(file, text, shareUrl))) {
         onTrackShare();
         onClose();
         return;
