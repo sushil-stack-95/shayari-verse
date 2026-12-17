@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Heart, Share2, Sparkles, Languages } from 'lucide-react';
+import { Check, Copy, Heart, MessageCircle, Share2, Sparkles, Languages } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import { useScript, type ScriptMode } from './ScriptContext';
+import { openWhatsAppChooser, ShareModal } from './ShareActions';
 
 interface ShayariCardProps {
   shayari: ShayariItem;
@@ -20,6 +21,7 @@ export function ShayariCard({
   const { script, favorites, toggleFavorite } = useScript();
   const [localScript, setLocalScript] = useState<ScriptMode | null>(null);
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const activeScript = localScript ?? script;
   const text =
@@ -41,19 +43,20 @@ export function ShayariCard({
     }
   };
 
-  const handleWhatsApp = () => {
-    const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
-    const msg = `${text}\n\n— Read & make Reels on ${shareUrl}`;
+  const trackShare = () => {
     fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: shayari.id, action: 'share' }),
     }).catch(() => {});
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(msg)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
+  };
+
+  const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
+
+  const handleWhatsApp = () => {
+    const msg = `${text}\n\n— Read & make Reels on ${shareUrl}`;
+    trackShare();
+    openWhatsAppChooser(msg);
   };
 
   return (
@@ -107,8 +110,18 @@ export function ShayariCard({
             onClick={handleWhatsApp}
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
           >
-            <Share2 className="w-3.5 h-3.5" />
+            <MessageCircle className="w-3.5 h-3.5" />
             WhatsApp
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/10 transition cursor-pointer"
+            title="Share on Telegram, Facebook, X & More"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            Share
           </button>
 
           <button
@@ -134,6 +147,14 @@ export function ShayariCard({
           Photo / Reel
         </button>
       </div>
+
+      <ShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        text={text}
+        shareUrl={shareUrl}
+        onTrackShare={trackShare}
+      />
     </article>
   );
 }

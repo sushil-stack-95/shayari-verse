@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Copy, Heart, Share2, Sparkles } from 'lucide-react';
+import { Check, Copy, Heart, MessageCircle, Share2, Sparkles } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import { useScript } from './ScriptContext';
 import { CardReelStudio } from './CardReelStudio';
+import { openWhatsAppChooser, ShareModal } from './ShareActions';
 
 interface ShayariHeroActionsProps {
   shayari: ShayariItem;
@@ -20,6 +21,7 @@ export function ShayariHeroActions({
     null
   );
   const [studioOpen, setStudioOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const isFav = favorites.includes(shayari.id);
 
@@ -39,20 +41,22 @@ export function ShayariHeroActions({
     }
   };
 
-  const handleWhatsApp = () => {
-    const text = script === 'hindi' ? shayari.textHindi : shayari.textHinglish;
-    const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
-    const msg = `${text}\n\n— Read & make Reels on ${shareUrl}`;
+  const trackShare = () => {
     fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: shayari.id, action: 'share' }),
     }).catch(() => {});
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(msg)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
+  };
+
+  const activeText =
+    script === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+  const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
+
+  const handleWhatsApp = () => {
+    const msg = `${activeText}\n\n— Read & make Reels on ${shareUrl}`;
+    trackShare();
+    openWhatsAppChooser(msg);
   };
 
   return (
@@ -108,8 +112,17 @@ export function ShayariHeroActions({
           onClick={handleWhatsApp}
           className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 px-3.5 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 transition cursor-pointer"
         >
-          <Share2 className="w-3.5 h-3.5" />
+          <MessageCircle className="w-3.5 h-3.5" />
           WhatsApp
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-zinc-100 hover:bg-white/15 transition cursor-pointer"
+        >
+          <Share2 className="w-3.5 h-3.5" />
+          Share More
         </button>
 
         <button
@@ -131,6 +144,14 @@ export function ShayariHeroActions({
         shayari={studioOpen ? shayari : null}
         onClose={() => setStudioOpen(false)}
         watermarkDomain={watermarkDomain}
+      />
+
+      <ShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        text={activeText}
+        shareUrl={shareUrl}
+        onTrackShare={trackShare}
       />
     </>
   );
