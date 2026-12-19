@@ -132,18 +132,24 @@ export function CardReelStudio({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
-  const loadArtBackground = useCallback((url: string | null) => {
-    setSelectedArtUrl(url);
-    if (!url) {
-      setUploadedImg(null);
-      return;
-    }
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => setUploadedImg(img);
-    img.onerror = () => setUploadedImg(null);
-    img.src = url;
-  }, []);
+  const loadArtBackground = useCallback(
+    (url: string | null, suggestedDarkness?: number) => {
+      setSelectedArtUrl(url);
+      if (typeof suggestedDarkness === 'number') {
+        setDarkness(suggestedDarkness);
+      }
+      if (!url) {
+        setUploadedImg(null);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => setUploadedImg(img);
+      img.onerror = () => setUploadedImg(null);
+      img.src = url;
+    },
+    []
+  );
 
   useEffect(() => {
     setStudioScript(script);
@@ -617,21 +623,33 @@ export function CardReelStudio({
 
             <div>
               <label className="block text-xs font-medium text-zinc-400 mb-2">
-                Neon Art Backgrounds, Gradients or Upload Photo
+                Background Photos ({ART_BACKGROUNDS.length}), Gradients or Upload Photo
               </label>
-              <div className="flex flex-wrap gap-2 mb-2">
+              <div className="flex gap-2 overflow-x-auto pb-2 mb-2">
                 {ART_BACKGROUNDS.map((art) => (
                   <button
                     key={art.id}
                     type="button"
-                    onClick={() => loadArtBackground(art.url)}
-                    className={`rounded-xl px-3 py-1.5 text-xs border cursor-pointer transition ${
+                    onClick={() =>
+                      loadArtBackground(art.url, art.suggestedDarkness)
+                    }
+                    title={art.label}
+                    className={`group relative shrink-0 w-14 h-20 rounded-xl overflow-hidden border-2 cursor-pointer transition ${
                       selectedArtUrl === art.url
-                        ? 'border-amber-400 bg-amber-500/20 text-amber-200 font-semibold'
-                        : 'border-white/10 bg-white/5 text-zinc-300'
+                        ? 'border-amber-400 ring-2 ring-amber-400/40 scale-[1.03]'
+                        : 'border-white/10 opacity-80 hover:opacity-100'
                     }`}
                   >
-                    ✨ {art.label}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={art.url}
+                      alt={art.label}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-[9px] font-medium text-white truncate">
+                      {art.label}
+                    </span>
                   </button>
                 ))}
               </div>

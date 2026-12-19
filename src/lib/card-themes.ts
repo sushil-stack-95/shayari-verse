@@ -11,14 +11,30 @@ export interface ArtBackground {
   id: string;
   label: string;
   url: string;
+  suggestedDarkness?: number;
 }
 
 export const ART_BACKGROUNDS: ArtBackground[] = [
-  { id: 'love-couple', label: 'Love Couple', url: '/bg/love-couple.jpg' },
-  { id: 'sad-heart', label: 'Sad Rain', url: '/bg/sad-heart.jpg' },
-  { id: 'royal-attitude', label: 'Royal Gold', url: '/bg/royal-attitude.jpg' },
-  { id: 'mahadev-bhakti', label: 'Mahadev', url: '/bg/mahadev-bhakti.jpg' },
-  { id: 'spicy-velvet', label: 'Spicy Rose', url: '/bg/spicy-velvet.jpg' },
+  { id: 'love-couple', label: 'Love Neon', url: '/bg/love-couple.jpg', suggestedDarkness: 0.15 },
+  { id: 'sad-heart', label: 'Sad Rain', url: '/bg/sad-heart.jpg', suggestedDarkness: 0.15 },
+  { id: 'royal-attitude', label: 'Royal Gold', url: '/bg/royal-attitude.jpg', suggestedDarkness: 0.15 },
+  { id: 'mahadev-bhakti', label: 'Mahadev', url: '/bg/mahadev-bhakti.jpg', suggestedDarkness: 0.15 },
+  { id: 'spicy-velvet', label: 'Spicy Rose', url: '/bg/spicy-velvet.jpg', suggestedDarkness: 0.15 },
+  { id: 'couple-1', label: 'Red Embrace', url: '/bg/couple-1.jpg', suggestedDarkness: 0.2 },
+  { id: 'couple-2', label: 'Heart Glow', url: '/bg/couple-2.jpg', suggestedDarkness: 0.2 },
+  { id: 'couple-3', label: 'Dark Close', url: '/bg/couple-3.jpg', suggestedDarkness: 0.25 },
+  { id: 'couple-4', label: 'Sky Love', url: '/bg/couple-4.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-5', label: 'Forever Hug', url: '/bg/couple-5.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-6', label: 'Cheek Kiss', url: '/bg/couple-6.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-7', label: 'Warm Shadow', url: '/bg/couple-7.jpg', suggestedDarkness: 0.35 },
+  { id: 'couple-8', label: 'Sunlit Joy', url: '/bg/couple-8.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-9', label: 'Red Rose', url: '/bg/couple-9.jpg', suggestedDarkness: 0.35 },
+  { id: 'couple-10', label: 'Harbor Walk', url: '/bg/couple-10.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-11', label: 'Lakeside', url: '/bg/couple-11.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-12', label: 'Peak Laugh', url: '/bg/couple-12.jpg', suggestedDarkness: 0.35 },
+  { id: 'couple-13', label: 'Breeze Smile', url: '/bg/couple-13.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-14', label: 'Meadow Love', url: '/bg/couple-14.jpg', suggestedDarkness: 0.4 },
+  { id: 'couple-15', label: 'Grass Smile', url: '/bg/couple-15.jpg', suggestedDarkness: 0.4 },
 ];
 
 export const PRESET_THEMES: CardTheme[] = [
