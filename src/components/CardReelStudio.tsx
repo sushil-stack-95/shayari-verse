@@ -4,7 +4,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Film, ImagePlus, Languages, Music, Share2, User, X } from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
-import { getDefaultThemeIndex, PRESET_THEMES } from '@/lib/card-themes';
+import {
+  ART_BACKGROUNDS,
+  getDefaultArtUrl,
+  getDefaultThemeIndex,
+  PRESET_THEMES,
+} from '@/lib/card-themes';
 import { exportWhatsAppMp4 } from '@/lib/mp4-exporter';
 import { saveMediaFile, shareMediaFile } from '@/lib/native-bridge';
 import { useScript, type ScriptMode } from './ScriptContext';
@@ -114,6 +119,7 @@ export function CardReelStudio({
   const [authorTag, setAuthorTag] = useState('');
   const [audioPreset, setAudioPreset] = useState<AudioPreset>('lofi');
   const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
+  const [selectedArtUrl, setSelectedArtUrl] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordProgress, setRecordProgress] = useState(0);
   const [shareHint, setShareHint] = useState('');
@@ -126,12 +132,26 @@ export function CardReelStudio({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
+  const loadArtBackground = useCallback((url: string | null) => {
+    setSelectedArtUrl(url);
+    if (!url) {
+      setUploadedImg(null);
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => setUploadedImg(img);
+    img.onerror = () => setUploadedImg(null);
+    img.src = url;
+  }, []);
+
   useEffect(() => {
     setStudioScript(script);
     if (shayari) {
       setThemeIndex(getDefaultThemeIndex(shayari));
+      loadArtBackground(getDefaultArtUrl(shayari));
     }
-  }, [script, shayari]);
+  }, [loadArtBackground, script, shayari]);
 
   useEffect(() => {
     return () => {
@@ -321,7 +341,10 @@ export function CardReelStudio({
     objectUrlRef.current = url;
 
     const img = new Image();
-    img.onload = () => setUploadedImg(img);
+    img.onload = () => {
+      setSelectedArtUrl('custom');
+      setUploadedImg(img);
+    };
     img.src = url;
   };
 
@@ -594,19 +617,36 @@ export function CardReelStudio({
 
             <div>
               <label className="block text-xs font-medium text-zinc-400 mb-2">
-                Background Theme or Upload Your Photo
+                Neon Art Backgrounds, Gradients or Upload Photo
               </label>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {ART_BACKGROUNDS.map((art) => (
+                  <button
+                    key={art.id}
+                    type="button"
+                    onClick={() => loadArtBackground(art.url)}
+                    className={`rounded-xl px-3 py-1.5 text-xs border cursor-pointer transition ${
+                      selectedArtUrl === art.url
+                        ? 'border-amber-400 bg-amber-500/20 text-amber-200 font-semibold'
+                        : 'border-white/10 bg-white/5 text-zinc-300'
+                    }`}
+                  >
+                    ✨ {art.label}
+                  </button>
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {PRESET_THEMES.map((t, i) => (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => {
+                      setSelectedArtUrl(null);
                       setUploadedImg(null);
                       setThemeIndex(i);
                     }}
                     className={`rounded-xl px-3 py-1.5 text-xs border cursor-pointer transition ${
-                      !uploadedImg && themeIndex === i
+                      !uploadedImg && !selectedArtUrl && themeIndex === i
                         ? 'border-rose-500 bg-rose-500/20 text-white'
                         : 'border-white/10 bg-white/5 text-zinc-300'
                     }`}
