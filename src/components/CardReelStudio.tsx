@@ -521,33 +521,34 @@ export function CardReelStudio({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/80 p-3 sm:p-4 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="relative my-auto w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border border-white/15 bg-[#0d0d14] p-4 sm:p-6 shadow-2xl"
+        className="relative flex flex-col w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-3xl border border-white/15 bg-[#0d0d14] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 px-4 pt-4 sm:px-6 sm:pt-6 pb-3 mb-5 flex items-center justify-between border-b border-white/10 bg-[#0d0d14]/95 backdrop-blur-md">
-          <div>
-            <h2 className="text-lg font-bold text-white">
+        <div className="shrink-0 px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between border-b border-white/10 bg-[#0d0d14]">
+          <div className="flex items-baseline gap-2.5 flex-wrap">
+            <h2 className="text-base font-bold text-white">
               Photo Card &amp; Reel Studio
             </h2>
-            <p className="text-xs text-zinc-400">
-              100% in-browser HD export with custom handle &amp; ambient audio
+            <p className="hidden sm:block text-xs text-zinc-400">
+              HD PNG &amp; 10s MP4 Reel Export
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Studio"
-            className="rounded-xl bg-white/10 p-2 text-zinc-200 hover:bg-rose-500/20 hover:text-white cursor-pointer transition"
+            className="rounded-xl bg-white/10 p-1.5 text-zinc-200 hover:bg-rose-500/20 hover:text-white cursor-pointer transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <div className="overflow-y-auto p-4 sm:p-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
           <div className="flex justify-center bg-black/40 rounded-2xl p-4 border border-white/5">
             <canvas
               ref={canvasRef}
@@ -838,6 +839,7 @@ export function CardReelStudio({
               </p>
             )}
           </div>
+        </div>
         </div>
       </div>
     </div>,
