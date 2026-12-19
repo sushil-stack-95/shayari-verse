@@ -129,6 +129,15 @@ export function CardReelStudio({
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!shayari) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose, shayari]);
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
@@ -511,9 +520,15 @@ export function CardReelStudio({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-4xl rounded-3xl border border-white/15 bg-[#0d0d14] p-5 sm:p-6 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+    <div
+      className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/80 p-3 sm:p-4 backdrop-blur-md overflow-y-auto"
+      onClick={onClose}
+    >
+      <div
+        className="relative my-auto w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border border-white/15 bg-[#0d0d14] p-4 sm:p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 z-10 -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 px-4 pt-4 sm:px-6 sm:pt-6 pb-3 mb-5 flex items-center justify-between border-b border-white/10 bg-[#0d0d14]/95 backdrop-blur-md">
           <div>
             <h2 className="text-lg font-bold text-white">
               Photo Card &amp; Reel Studio
@@ -525,7 +540,8 @@ export function CardReelStudio({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-white/5 p-2 text-zinc-400 hover:bg-white/10 hover:text-white cursor-pointer"
+            aria-label="Close Studio"
+            className="rounded-xl bg-white/10 p-2 text-zinc-200 hover:bg-rose-500/20 hover:text-white cursor-pointer transition"
           >
             <X className="w-5 h-5" />
           </button>
