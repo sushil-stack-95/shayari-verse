@@ -4,7 +4,7 @@ import { isSpicyHost } from './lib/seo';
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|ads.txt).*)',
+    '/((?!api|_next/static|_next/image|bg/|favicon.ico|robots.txt|sitemap.xml|ads.txt|.*\\.(?:png|jpg|jpeg|webp|svg|ico)$).*)',
   ],
 };
 
