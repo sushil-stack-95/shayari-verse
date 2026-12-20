@@ -40,6 +40,7 @@ export default function AdminDashboardPage() {
   const [selectedCatSlug, setSelectedCatSlug] = useState(
     FALLBACK_CATEGORIES[0].slug
   );
+  const [generateCount, setGenerateCount] = useState(10);
   const [filterType, setFilterType] = useState<'all' | 'clean' | 'spicy'>('all');
 
   const loadData = useCallback(async () => {
@@ -167,7 +168,9 @@ export default function AdminDashboardPage() {
 
   const handleRunCron = async () => {
     const cat = FALLBACK_CATEGORIES.find((c) => c.slug === selectedCatSlug);
-    setStatusMsg(`Running AI Generator for ${cat?.name || selectedCatSlug}...`);
+    setStatusMsg(
+      `Generating ${generateCount} items for ${cat?.name || selectedCatSlug}...`
+    );
     const res = await fetch('/api/cron/daily', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -175,7 +178,7 @@ export default function AdminDashboardPage() {
         categorySlug: selectedCatSlug,
         mood: cat?.name.split('&')[0].trim() || 'Heart Touching',
         isAdult: Boolean(cat?.isAdult),
-        count: 10,
+        count: generateCount,
       }),
     });
     const data = (await res.json()) as { ok?: boolean; error?: string };
@@ -386,13 +389,25 @@ export default function AdminDashboardPage() {
                   </option>
                 ))}
               </select>
+              <select
+                value={generateCount}
+                onChange={(e) => setGenerateCount(Number(e.target.value))}
+                aria-label="Number of shayaris to generate"
+                className="rounded-xl border border-white/15 bg-[#0d0d14] px-2.5 py-2 text-xs text-zinc-200"
+              >
+                {[5, 10, 20, 30, 50].map((n) => (
+                  <option key={n} value={n}>
+                    {n} items
+                  </option>
+                ))}
+              </select>
               <button
                 type="button"
                 onClick={handleRunCron}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-bold text-white cursor-pointer hover:opacity-90"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                Generate 10
+                Generate {generateCount}
               </button>
             </>
           )}
