@@ -147,8 +147,11 @@ export function ShayariFeed({
                   idx < 18 && (
                     <div className="md:col-span-2">
                       <AdBanner
-                        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED}
-                        format="fluid"
+                        slotId={
+                          process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED ||
+                          '8822696430'
+                        }
+                        format="auto"
                         minHeightClass="min-h-[100px]"
                       />
                     </div>

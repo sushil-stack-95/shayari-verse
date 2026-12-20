@@ -101,8 +101,8 @@ export default async function ShayariDetailPage({ params }: Props) {
       </section>
 
       <AdBanner
-        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAIL}
-        format="rectangle"
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAIL || '8644401332'}
+        format="auto"
         minHeightClass="min-h-[250px]"
       />
 
@@ -118,8 +118,8 @@ export default async function ShayariDetailPage({ params }: Props) {
       </section>
 
       <AdBanner
-        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER}
-        format="horizontal"
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER || '2047716749'}
+        format="auto"
         minHeightClass="min-h-[90px]"
       />
     </div>

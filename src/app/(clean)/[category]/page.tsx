@@ -77,8 +77,8 @@ export default async function CategoryPage({ params }: Props) {
       </section>
 
       <AdBanner
-        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP}
-        format="horizontal"
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP || '9957483000'}
+        format="auto"
         minHeightClass="min-h-[90px]"
       />
 
@@ -91,8 +91,8 @@ export default async function CategoryPage({ params }: Props) {
       />
 
       <AdBanner
-        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER}
-        format="horizontal"
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER || '2047716749'}
+        format="auto"
         minHeightClass="min-h-[90px]"
       />
     </div>
