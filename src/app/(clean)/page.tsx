@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getCategories, getShayaris } from '@/lib/data';
 import { CLEAN_HOSTNAME, CLEAN_SITE_URL, SITE_NAME } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
+import { AdBanner } from '@/components/AdBanner';
 
 export const metadata: Metadata = {
   title: `${SITE_NAME} — Best Hindi & Hinglish Shayari, Photo Card & 9:16 Reel Studio`,
@@ -58,10 +59,23 @@ export default async function CleanHomePage() {
         </div>
       </section>
 
+      <AdBanner
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP}
+        format="horizontal"
+        minHeightClass="min-h-[90px]"
+      />
+
       <ShayariFeed
         shayaris={shayaris}
         categories={categories}
         watermarkDomain={CLEAN_HOSTNAME}
+        enableAds={true}
+      />
+
+      <AdBanner
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER}
+        format="horizontal"
+        minHeightClass="min-h-[90px]"
       />
     </div>
   );

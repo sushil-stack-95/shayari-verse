@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import type { CategoryItem, ShayariItem } from '@/lib/fallback-data';
 import { ShayariCard } from './ShayariCard';
 import { CardReelStudio } from './CardReelStudio';
+import { AdBanner } from './AdBanner';
 import { useScript } from './ScriptContext';
 
 interface ShayariFeedProps {
@@ -13,6 +14,7 @@ interface ShayariFeedProps {
   categories?: CategoryItem[];
   activeCategorySlug?: string;
   watermarkDomain?: string;
+  enableAds?: boolean;
 }
 
 export function ShayariFeed({
@@ -20,6 +22,7 @@ export function ShayariFeed({
   categories = [],
   activeCategorySlug,
   watermarkDomain = 'vibears.in',
+  enableAds = false,
 }: ShayariFeedProps) {
   const { favorites } = useScript();
   const [query, setQuery] = useState('');
@@ -132,13 +135,25 @@ export function ShayariFeed({
             Showing {Math.min(visibleCount, filtered.length)} of {filtered.length} shayaris
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filtered.slice(0, visibleCount).map((item) => (
-              <ShayariCard
-                key={item.id}
-                shayari={item}
-                onOpenStudio={setStudioShayari}
-                watermarkDomain={watermarkDomain}
-              />
+            {filtered.slice(0, visibleCount).map((item, idx) => (
+              <React.Fragment key={item.id}>
+                <ShayariCard
+                  shayari={item}
+                  onOpenStudio={setStudioShayari}
+                  watermarkDomain={watermarkDomain}
+                />
+                {enableAds &&
+                  (idx + 1) % 6 === 0 &&
+                  idx < 18 && (
+                    <div className="md:col-span-2">
+                      <AdBanner
+                        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED}
+                        format="fluid"
+                        minHeightClass="min-h-[100px]"
+                      />
+                    </div>
+                  )}
+              </React.Fragment>
             ))}
           </div>
 

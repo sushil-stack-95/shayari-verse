@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getCategories, getCategoryBySlug, getShayaris } from '@/lib/data';
 import { CLEAN_HOSTNAME, CLEAN_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
+import { AdBanner } from '@/components/AdBanner';
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -75,11 +76,24 @@ export default async function CategoryPage({ params }: Props) {
         </p>
       </section>
 
+      <AdBanner
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP}
+        format="horizontal"
+        minHeightClass="min-h-[90px]"
+      />
+
       <ShayariFeed
         shayaris={shayaris}
         categories={categories}
         activeCategorySlug={cat.slug}
         watermarkDomain={CLEAN_HOSTNAME}
+        enableAds={true}
+      />
+
+      <AdBanner
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER}
+        format="horizontal"
+        minHeightClass="min-h-[90px]"
       />
     </div>
   );

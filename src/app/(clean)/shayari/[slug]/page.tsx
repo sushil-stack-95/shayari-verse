@@ -5,6 +5,7 @@ import { getShayariBySlug, getShayaris } from '@/lib/data';
 import { CLEAN_HOSTNAME, CLEAN_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
 import { ShayariHeroActions } from '@/components/ShayariHeroActions';
+import { AdBanner } from '@/components/AdBanner';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -99,6 +100,12 @@ export default async function ShayariDetailPage({ params }: Props) {
         <ShayariHeroActions shayari={item} watermarkDomain={CLEAN_HOSTNAME} />
       </section>
 
+      <AdBanner
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAIL}
+        format="rectangle"
+        minHeightClass="min-h-[250px]"
+      />
+
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-white">
           Customize Photo Card / Reel &amp; More {item.mood} Shayari
@@ -106,8 +113,15 @@ export default async function ShayariDetailPage({ params }: Props) {
         <ShayariFeed
           shayaris={[item, ...related]}
           watermarkDomain={CLEAN_HOSTNAME}
+          enableAds={true}
         />
       </section>
+
+      <AdBanner
+        slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER}
+        format="horizontal"
+        minHeightClass="min-h-[90px]"
+      />
     </div>
   );
 }
