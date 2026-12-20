@@ -75,3 +75,52 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   return verifySessionToken(token);
 }
+
+interface ResetTokenPayload {
+  email: string;
+  purpose: 'password_reset';
+  exp: number;
+}
+
+export function signPasswordResetToken(email: string): string {
+  const payload: ResetTokenPayload = {
+    email,
+    purpose: 'password_reset',
+    exp: Date.now() + 15 * 60 * 1000,
+  };
+  const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getAuthSecret())
+    .update(data)
+    .digest('base64url');
+  return `${data}.${sig}`;
+}
+
+export function verifyPasswordResetToken(token: string | undefined): string | null {
+  if (!token) return null;
+  const [data, sig] = token.split('.');
+  if (!data || !sig) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getAuthSecret())
+    .update(data)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(data, 'base64url').toString('utf8')
+    ) as ResetTokenPayload;
+    if (parsed.purpose !== 'password_reset' || Date.now() > parsed.exp) {
+      return null;
+    }
+    return parsed.email;
+  } catch {
+    return null;
+  }
+}

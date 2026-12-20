@@ -28,6 +28,10 @@ export default function AdminDashboardPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [authMode, setAuthMode] = useState<'login' | 'forgot' | 'reset'>('login');
+  const [resetToken, setResetToken] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [authMsg, setAuthMsg] = useState('');
   const [shayaris, setShayaris] = useState<AdminShayari[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
   const [showSpicyLink, setShowSpicyLink] = useState(true);
@@ -64,12 +68,19 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('reset_token');
+    if (token) {
+      setResetToken(token);
+      setAuthMode('reset');
+    }
     void loadData();
   }, [loadData]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setAuthMsg('');
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -80,6 +91,45 @@ export default function AdminDashboardPage() {
       return;
     }
     await loadData();
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setAuthMsg('');
+    const res = await fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok) {
+      setError(data.error || 'Could not send reset email');
+      return;
+    }
+    setAuthMsg(
+      'If that email is registered, a password reset link has been sent.'
+    );
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setAuthMsg('');
+    const res = await fetch('/api/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: resetToken, newPassword }),
+    });
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok) {
+      setError(data.error || 'Reset failed');
+      return;
+    }
+    setAuthMsg('Password updated! You can sign in now.');
+    setAuthMode('login');
+    setNewPassword('');
+    window.history.replaceState({}, '', '/admin');
   };
 
   const handleLogout = async () => {
@@ -157,37 +207,112 @@ export default function AdminDashboardPage() {
       <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 space-y-5">
         <div className="flex items-center gap-2 text-white">
           <Shield className="w-5 h-5 text-rose-400" />
-          <h1 className="text-xl font-bold">Vibears RBAC Admin Login</h1>
+          <h1 className="text-xl font-bold">
+            {authMode === 'forgot'
+              ? 'Reset Admin Password'
+              : authMode === 'reset'
+                ? 'Set New Password'
+                : 'Vibears RBAC Admin Login'}
+          </h1>
         </div>
         {error && (
           <p className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
             {error}
           </p>
         )}
-        <form onSubmit={handleLogin} className="space-y-4">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@vibears.in"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
-          />
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
-          />
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 py-2.5 text-sm font-bold text-white cursor-pointer"
-          >
-            Sign In
-          </button>
-        </form>
+        {authMsg && (
+          <p className="rounded-xl bg-emerald-500/15 px-3 py-2 text-xs text-emerald-300">
+            {authMsg}
+          </p>
+        )}
+
+        {authMode === 'login' && (
+          <form onSubmit={handleLogin} className="space-y-4">
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@vibears.in"
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
+            />
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 py-2.5 text-sm font-bold text-white cursor-pointer"
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setAuthMsg('');
+                setAuthMode('forgot');
+              }}
+              className="w-full text-center text-xs text-zinc-400 hover:text-rose-300 cursor-pointer"
+            >
+              Forgot Password?
+            </button>
+          </form>
+        )}
+
+        {authMode === 'forgot' && (
+          <form onSubmit={handleForgotPassword} className="space-y-4">
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter admin email (e.g. support@sushilkumar.tech)"
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 py-2.5 text-sm font-bold text-white cursor-pointer"
+            >
+              Send Reset Link via Resend
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setAuthMsg('');
+                setAuthMode('login');
+              }}
+              className="w-full text-center text-xs text-zinc-400 hover:text-white cursor-pointer"
+            >
+              Back to Sign In
+            </button>
+          </form>
+        )}
+
+        {authMode === 'reset' && (
+          <form onSubmit={handleResetPassword} className="space-y-4">
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password (min 8 characters)"
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 py-2.5 text-sm font-bold text-white cursor-pointer"
+            >
+              Update Password
+            </button>
+          </form>
+        )}
       </div>
     );
   }
