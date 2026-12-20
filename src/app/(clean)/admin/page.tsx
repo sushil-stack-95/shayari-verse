@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Eye, EyeOff, LogOut, Shield, Sparkles, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, FolderPlus, LogOut, Shield, Sparkles, Trash2 } from 'lucide-react';
 import type { UserRole } from '@/lib/rbac';
-import { FALLBACK_CATEGORIES } from '@/lib/fallback-data';
+import { FALLBACK_CATEGORIES, type CategoryItem } from '@/lib/fallback-data';
 
 interface SessionUser {
   userId: number;
@@ -35,6 +35,7 @@ export default function AdminDashboardPage() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [authMsg, setAuthMsg] = useState('');
   const [shayaris, setShayaris] = useState<AdminShayari[]>([]);
+  const [categories, setCategories] = useState<CategoryItem[]>(FALLBACK_CATEGORIES);
   const [statusMsg, setStatusMsg] = useState('');
   const [showSpicyLink, setShowSpicyLink] = useState(true);
   const [selectedCatSlug, setSelectedCatSlug] = useState(
@@ -42,6 +43,11 @@ export default function AdminDashboardPage() {
   );
   const [generateCount, setGenerateCount] = useState(10);
   const [filterType, setFilterType] = useState<'all' | 'clean' | 'spicy'>('all');
+  const [showCatForm, setShowCatForm] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatHindi, setNewCatHindi] = useState('');
+  const [newCatIntro, setNewCatIntro] = useState('');
+  const [newCatAdult, setNewCatAdult] = useState(false);
 
   const loadData = useCallback(async () => {
     const meRes = await fetch('/api/auth/me');
@@ -53,9 +59,10 @@ export default function AdminDashboardPage() {
     const meData = (await meRes.json()) as { user: SessionUser };
     setUser(meData.user);
 
-    const [listRes, settingsRes] = await Promise.all([
+    const [listRes, settingsRes, catRes] = await Promise.all([
       fetch('/api/admin/shayaris'),
       fetch('/api/settings'),
+      fetch('/api/admin/categories'),
     ]);
     if (listRes.ok) {
       const listData = (await listRes.json()) as { shayaris: AdminShayari[] };
@@ -65,6 +72,12 @@ export default function AdminDashboardPage() {
       const sData = (await settingsRes.json()) as { showSpicyLink?: boolean };
       if (typeof sData.showSpicyLink === 'boolean') {
         setShowSpicyLink(sData.showSpicyLink);
+      }
+    }
+    if (catRes.ok) {
+      const cData = (await catRes.json()) as { categories?: CategoryItem[] };
+      if (cData.categories && cData.categories.length > 0) {
+        setCategories(cData.categories);
       }
     }
     setLoading(false);
@@ -167,7 +180,7 @@ export default function AdminDashboardPage() {
   };
 
   const handleRunCron = async () => {
-    const cat = FALLBACK_CATEGORIES.find((c) => c.slug === selectedCatSlug);
+    const cat = categories.find((c) => c.slug === selectedCatSlug);
     setStatusMsg(
       `Generating ${generateCount} items for ${cat?.name || selectedCatSlug}...`
     );
@@ -184,6 +197,39 @@ export default function AdminDashboardPage() {
     const data = (await res.json()) as { ok?: boolean; error?: string };
     setStatusMsg(res.ok ? 'Generated & indexed new shayaris!' : data.error || 'Failed');
     if (res.ok) await loadData();
+  };
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMsg('Creating category...');
+    const res = await fetch('/api/admin/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: newCatName,
+        nameHindi: newCatHindi,
+        introText: newCatIntro,
+        isAdult: newCatAdult,
+      }),
+    });
+    const data = (await res.json()) as {
+      category?: CategoryItem;
+      error?: string;
+    };
+    if (!res.ok || !data.category) {
+      setStatusMsg(data.error || 'Could not create category');
+      return;
+    }
+    setCategories((prev) => [...prev, data.category!]);
+    setSelectedCatSlug(data.category.slug);
+    setNewCatName('');
+    setNewCatHindi('');
+    setNewCatIntro('');
+    setNewCatAdult(false);
+    setShowCatForm(false);
+    setStatusMsg(
+      `Category "${data.category.name}" created! Select count and click Generate.`
+    );
   };
 
   const handleToggleSpicyLink = async () => {
@@ -383,12 +429,20 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setSelectedCatSlug(e.target.value)}
                 className="rounded-xl border border-white/15 bg-[#0d0d14] px-3 py-2 text-xs text-zinc-200"
               >
-                {FALLBACK_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c.slug} value={c.slug}>
                     {c.isAdult ? `[18+] ${c.name}` : c.name}
                   </option>
                 ))}
               </select>
+              <button
+                type="button"
+                onClick={() => setShowCatForm((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10 cursor-pointer"
+              >
+                <FolderPlus className="w-3.5 h-3.5 text-rose-400" />
+                New Category
+              </button>
               <select
                 value={generateCount}
                 onChange={(e) => setGenerateCount(Number(e.target.value))}
@@ -443,6 +497,65 @@ export default function AdminDashboardPage() {
         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-zinc-200">
           {statusMsg}
         </div>
+      )}
+
+      {showCatForm && user.role === 'ADMIN' && (
+        <form
+          onSubmit={handleCreateCategory}
+          className="rounded-2xl border border-white/15 bg-white/[0.03] p-5 space-y-3"
+        >
+          <h2 className="text-sm font-bold text-white">Create New Category</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              required
+              value={newCatName}
+              onChange={(e) => setNewCatName(e.target.value)}
+              placeholder="Category Name (e.g. Broken Trust)"
+              className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs text-white"
+            />
+            <input
+              type="text"
+              value={newCatHindi}
+              onChange={(e) => setNewCatHindi(e.target.value)}
+              placeholder="Hindi Name (Optional)"
+              className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs text-white"
+            />
+          </div>
+          <input
+            type="text"
+            value={newCatIntro}
+            onChange={(e) => setNewCatIntro(e.target.value)}
+            placeholder="Short SEO Intro (Optional)"
+            className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs text-white"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={newCatAdult}
+                onChange={(e) => setNewCatAdult(e.target.checked)}
+                className="accent-rose-500"
+              />
+              18+ Spicy Category (shows only on spicyshayari.vibears.in)
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCatForm(false)}
+                className="rounded-xl bg-white/5 px-3.5 py-2 text-xs text-zinc-300 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+              >
+                Save Category
+              </button>
+            </div>
+          </div>
+        </form>
       )}
 
       <div className="space-y-3">
