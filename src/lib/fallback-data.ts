@@ -301,6 +301,32 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
     introText:
       'Kisi khaas ki yaad aur dooriyon ke ehsaas par dil se likhi Miss You shayari.',
   },
+  {
+    id: 29,
+    name: 'Zindagi & Haqeeqat',
+    nameHindi: 'ज़िंदगी और हक़ीक़त शायरी',
+    slug: 'zindagi-haqeeqat-shayari-hindi',
+    isAdult: false,
+    pexelsQuery: 'misty mountain dawn solitude',
+    seoTitle: 'Zindagi & Haqeeqat 2 to 6 Line Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Deep 2 to 6 line Zindagi and Haqeeqat shayari in Hindi & Hinglish about life, truth, and experience.',
+    introText:
+      'Zindagi ke tajurbe aur kadvi-meethi haqeeqat par 2 se 6 line ki gehri shayariyan.',
+  },
+  {
+    id: 30,
+    name: 'Ek Tarfa Pyaar',
+    nameHindi: 'एक तरफ़ा प्यार शायरी',
+    slug: 'one-sided-love-shayari-hindi',
+    isAdult: false,
+    pexelsQuery: 'lone silhouette sunset evening',
+    seoTitle: 'Ek Tarfa Pyaar (One-Sided Love) 2-6 Line Shayari in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Heart-touching 2 to 6 line Ek Tarfa Pyaar (one-sided love) shayari in Hindi & Hinglish.',
+    introText:
+      'Bina izhaar kiye dil mein chhupe ek tarfa pyaar ke jazbaat — 2 se 6 line shayari.',
+  },
   // 18+ Spicy Categories
   {
     id: 13,
@@ -392,6 +418,19 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
       'Intimate, sensual, and romantic 18+ Suhagraat & Honeymoon shayari in Hindi & Hinglish.',
     introText:
       'Nayi shaadi, suhagraat aur honeymoon ki raat ke liye bold aur sensual 18+ shayari.',
+  },
+  {
+    id: 31,
+    name: 'Midnight Cravings 18+',
+    nameHindi: 'मिडनाइट क्रेविंग्स 18+',
+    slug: 'intimate-midnight-cravings-18-plus',
+    isAdult: true,
+    pexelsQuery: 'crimson dark neon night',
+    seoTitle: 'Midnight Cravings 18+ Bold 2-6 Line Shayari in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Sensual 2 to 6 line late-night bold & romantic 18+ shayari in Hindi & Hinglish.',
+    introText:
+      'Aadhi raat ke jazbaat aur bold khwahishon par 2 se 6 line ki 18+ shayariyan.',
   },
 ];
 

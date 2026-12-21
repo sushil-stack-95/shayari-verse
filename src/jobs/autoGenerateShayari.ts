@@ -111,7 +111,7 @@ export async function generateDailyShayaris({
     Tone: ${toneInstruction}
     Rules:
     1. Provide both Devanagari Hindi (textHindi) and natural Roman Hinglish (textHinglish).
-    2. Keep most shayaris 2 lines and a few 4 lines.
+    2. Mix between 2-line, 4-line, and 6-line shayaris (separated by \n) with accurate lineCount (2, 4, or 6).
     3. Avoid repetitive clichés like "dil / manzil" or "pyaar / izhaar".
     4. Return JSON array (or {"shayaris": [...]}) with keys: textHindi, textHinglish, lineCount, shortTitle.
   `;
