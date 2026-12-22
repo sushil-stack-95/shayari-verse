@@ -9,18 +9,20 @@ import { openWhatsAppChooser, ShareModal } from './ShareActions';
 
 interface ShayariHeroActionsProps {
   shayari: ShayariItem;
+  shayarisList?: ShayariItem[];
   watermarkDomain?: string;
 }
 
 export function ShayariHeroActions({
   shayari,
+  shayarisList = [],
   watermarkDomain = 'shayari.vibears.in',
 }: ShayariHeroActionsProps) {
   const { script, favorites, toggleFavorite } = useScript();
   const [copiedMode, setCopiedMode] = useState<'hindi' | 'hinglish' | null>(
     null
   );
-  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioShayari, setStudioShayari] = useState<ShayariItem | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
 
   const isFav = favorites.includes(shayari.id);
@@ -64,7 +66,7 @@ export function ShayariHeroActions({
       <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-white/10">
         <button
           type="button"
-          onClick={() => setStudioOpen(true)}
+          onClick={() => setStudioShayari(shayari)}
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-rose-500/25 hover:opacity-95 transition cursor-pointer"
         >
           <Sparkles className="w-4 h-4" />
@@ -141,8 +143,10 @@ export function ShayariHeroActions({
       </div>
 
       <CardReelStudio
-        shayari={studioOpen ? shayari : null}
-        onClose={() => setStudioOpen(false)}
+        shayari={studioShayari}
+        shayarisList={shayarisList.length > 0 ? shayarisList : [shayari]}
+        onSelectShayari={setStudioShayari}
+        onClose={() => setStudioShayari(null)}
         watermarkDomain={watermarkDomain}
       />
 

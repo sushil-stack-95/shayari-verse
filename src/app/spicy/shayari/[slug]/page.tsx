@@ -47,7 +47,11 @@ export default async function SpicyShayariDetailPage({ params }: Props) {
           {item.textHinglish}
         </p>
 
-        <ShayariHeroActions shayari={item} watermarkDomain={SPICY_HOSTNAME} />
+        <ShayariHeroActions
+          shayari={item}
+          shayarisList={[item, ...related]}
+          watermarkDomain={SPICY_HOSTNAME}
+        />
       </section>
 
       <ShayariFeed

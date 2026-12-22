@@ -97,7 +97,11 @@ export default async function ShayariDetailPage({ params }: Props) {
           </p>
         </div>
 
-        <ShayariHeroActions shayari={item} watermarkDomain={CLEAN_HOSTNAME} />
+        <ShayariHeroActions
+          shayari={item}
+          shayarisList={[item, ...related]}
+          watermarkDomain={CLEAN_HOSTNAME}
+        />
       </section>
 
       <AdBanner

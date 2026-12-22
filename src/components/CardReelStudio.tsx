@@ -2,7 +2,18 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, Film, ImagePlus, Languages, Music, Share2, User, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Film,
+  ImagePlus,
+  Languages,
+  Music,
+  Share2,
+  User,
+  X,
+} from 'lucide-react';
 import type { ShayariItem } from '@/lib/fallback-data';
 import {
   ART_BACKGROUNDS,
@@ -16,6 +27,8 @@ import { useScript, type ScriptMode } from './ScriptContext';
 
 interface CardReelStudioProps {
   shayari: ShayariItem | null;
+  shayarisList?: ShayariItem[];
+  onSelectShayari?: (next: ShayariItem) => void;
   onClose: () => void;
   watermarkDomain?: string;
 }
@@ -105,6 +118,8 @@ function createAmbientAudioTrack(preset: AudioPreset) {
 
 export function CardReelStudio({
   shayari,
+  shayarisList = [],
+  onSelectShayari,
   onClose,
   watermarkDomain = 'shayari.vibears.in',
 }: CardReelStudioProps) {
@@ -150,6 +165,7 @@ export function CardReelStudio({
     startOffY: number;
   }>({ active: false, startClientX: 0, startClientY: 0, startOffX: 0, startOffY: 0 });
   const lastTapRef = useRef<number>(0);
+  const wasOpenRef = useRef(false);
 
   const loadArtBackground = useCallback(
     (url: string | null, suggestedDarkness?: number) => {
@@ -171,8 +187,13 @@ export function CardReelStudio({
   );
 
   useEffect(() => {
-    setStudioScript(script);
-    if (shayari) {
+    if (!shayari) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setStudioScript(script);
       setThemeIndex(getDefaultThemeIndex(shayari));
       loadArtBackground(getDefaultArtUrl(shayari));
     }
@@ -361,6 +382,19 @@ export function CardReelStudio({
   }, [drawFrame]);
 
   if (!shayari || !mounted) return null;
+
+  const currentIdx = shayarisList.findIndex((s) => s.id === shayari.id);
+  const canNavigate = Boolean(onSelectShayari && shayarisList.length > 1 && currentIdx !== -1);
+  const goPrev = () => {
+    if (!canNavigate || !onSelectShayari) return;
+    const prevIdx = (currentIdx - 1 + shayarisList.length) % shayarisList.length;
+    onSelectShayari(shayarisList[prevIdx]);
+  };
+  const goNext = () => {
+    if (!canNavigate || !onSelectShayari) return;
+    const nextIdx = (currentIdx + 1) % shayarisList.length;
+    onSelectShayari(shayarisList[nextIdx]);
+  };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -609,6 +643,31 @@ export function CardReelStudio({
             />
 
             <div className="flex flex-wrap items-center justify-center gap-1.5 w-full">
+              {canNavigate && (
+                <div className="flex items-center gap-1.5 w-full justify-center pb-1">
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    disabled={isRecording}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-white/10 cursor-pointer disabled:opacity-50"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    Prev Shayari
+                  </button>
+                  <span className="text-[11px] text-zinc-400 px-1.5">
+                    {currentIdx + 1} / {shayarisList.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    disabled={isRecording}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25 cursor-pointer disabled:opacity-50"
+                  >
+                    Next Shayari
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
               {(
                 [
                   { label: 'Top', y: -0.26 },

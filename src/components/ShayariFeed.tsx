@@ -176,6 +176,8 @@ export function ShayariFeed({
 
       <CardReelStudio
         shayari={studioShayari}
+        shayarisList={filtered}
+        onSelectShayari={setStudioShayari}
         onClose={() => setStudioShayari(null)}
         watermarkDomain={watermarkDomain}
       />
