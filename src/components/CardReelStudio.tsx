@@ -116,6 +116,8 @@ export function CardReelStudio({
   const [fontSize, setFontSize] = useState(60);
   const [textColor, setTextColor] = useState('#ffffff');
   const [fontStyleId, setFontStyleId] = useState('modern');
+  const [textOffsetX, setTextOffsetX] = useState(0);
+  const [textOffsetY, setTextOffsetY] = useState(0);
   const [authorTag, setAuthorTag] = useState('');
   const [audioPreset, setAudioPreset] = useState<AudioPreset>('lofi');
   const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
@@ -140,6 +142,14 @@ export function CardReelStudio({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const dragRef = useRef<{
+    active: boolean;
+    startClientX: number;
+    startClientY: number;
+    startOffX: number;
+    startOffY: number;
+  }>({ active: false, startClientX: 0, startClientY: 0, startOffX: 0, startOffY: 0 });
+  const lastTapRef = useRef<number>(0);
 
   const loadArtBackground = useCallback(
     (url: string | null, suggestedDarkness?: number) => {
@@ -309,10 +319,12 @@ export function CardReelStudio({
 
       const lineHeight = activeFontSize * 1.48;
       const totalHeight = wrappedLines.length * lineHeight;
-      const startY = height / 2 - totalHeight / 2 + lineHeight / 2;
+      const centerX = width / 2 + textOffsetX * width;
+      const centerY = height / 2 + textOffsetY * height;
+      const startY = centerY - totalHeight / 2 + lineHeight / 2;
 
       wrappedLines.forEach((line, idx) => {
-        ctx.fillText(line, width / 2, startY + idx * lineHeight);
+        ctx.fillText(line, centerX, startY + idx * lineHeight);
       });
 
       ctx.shadowBlur = 0;
@@ -336,6 +348,8 @@ export function CardReelStudio({
       shayari,
       studioScript,
       textColor,
+      textOffsetX,
+      textOffsetY,
       themeIndex,
       uploadedImg,
       watermarkDomain,
@@ -549,13 +563,80 @@ export function CardReelStudio({
 
         <div className="overflow-y-auto p-4 sm:p-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-          <div className="flex justify-center bg-black/40 rounded-2xl p-4 border border-white/5">
+          <div className="flex flex-col items-center gap-2.5 bg-black/40 rounded-2xl p-4 border border-white/5">
             <canvas
               ref={canvasRef}
-              className={`rounded-xl shadow-2xl max-h-[460px] w-auto object-contain ${
+              onPointerDown={(e) => {
+                const now = Date.now();
+                if (now - lastTapRef.current < 300) {
+                  setTextOffsetX(0);
+                  setTextOffsetY(0);
+                  lastTapRef.current = 0;
+                  return;
+                }
+                lastTapRef.current = now;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                dragRef.current = {
+                  active: true,
+                  startClientX: e.clientX,
+                  startClientY: e.clientY,
+                  startOffX: textOffsetX,
+                  startOffY: textOffsetY,
+                };
+              }}
+              onPointerMove={(e) => {
+                if (!dragRef.current.active) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const dx = (e.clientX - dragRef.current.startClientX) / rect.width;
+                const dy = (e.clientY - dragRef.current.startClientY) / rect.height;
+                setTextOffsetX(
+                  Math.max(-0.35, Math.min(0.35, dragRef.current.startOffX + dx))
+                );
+                setTextOffsetY(
+                  Math.max(-0.38, Math.min(0.38, dragRef.current.startOffY + dy))
+                );
+              }}
+              onPointerUp={() => {
+                dragRef.current.active = false;
+              }}
+              onPointerCancel={() => {
+                dragRef.current.active = false;
+              }}
+              className={`rounded-xl shadow-2xl max-h-[440px] w-auto object-contain touch-none select-none cursor-grab active:cursor-grabbing ${
                 aspect === '9:16' ? 'aspect-[9/16]' : 'aspect-square'
               }`}
             />
+
+            <div className="flex flex-wrap items-center justify-center gap-1.5 w-full">
+              {(
+                [
+                  { label: 'Top', y: -0.26 },
+                  { label: 'Center', y: 0 },
+                  { label: 'Bottom', y: 0.24 },
+                ] as const
+              ).map((pos) => (
+                <button
+                  key={pos.label}
+                  type="button"
+                  onClick={() => {
+                    setTextOffsetX(0);
+                    setTextOffsetY(pos.y);
+                  }}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border cursor-pointer transition ${
+                    Math.abs(textOffsetY - pos.y) < 0.04 &&
+                    Math.abs(textOffsetX) < 0.04
+                      ? 'border-rose-500 bg-rose-500/20 text-white'
+                      : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                  }`}
+                >
+                  {pos.label}
+                </button>
+              ))}
+              <span className="text-[10px] text-zinc-400 ml-1">
+                Drag to move • Double-tap to reset
+              </span>
+            </div>
           </div>
 
           <div className="space-y-4">
