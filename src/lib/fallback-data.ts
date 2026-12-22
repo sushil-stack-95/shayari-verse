@@ -327,6 +327,45 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
     introText:
       'Bina izhaar kiye dil mein chhupe ek tarfa pyaar ke jazbaat — 2 se 6 line shayari.',
   },
+  {
+    id: 32,
+    name: 'Birthday: Wife & Husband',
+    nameHindi: 'जन्मदिन शायरी (पति-पत्नी)',
+    slug: 'birthday-wishes-wife-husband-hindi',
+    isAdult: false,
+    pexelsQuery: 'romantic birthday candle couple',
+    seoTitle: 'Happy Birthday Wishes & Shayari for Wife & Husband in Hindi & Hinglish | Vibears',
+    seoDesc:
+      'Romantic and heart-touching Happy Birthday wishes, quotes, and shayari for Wife and Husband in Hindi & Hinglish.',
+    introText:
+      'Apne life partner (Husband ya Wife) ke birthday ko khaas banane ke liye romantic birthday wishes aur shayari.',
+  },
+  {
+    id: 33,
+    name: 'Birthday: GF & BF',
+    nameHindi: 'जन्मदिन शायरी (GF-BF)',
+    slug: 'birthday-wishes-gf-bf-hindi',
+    isAdult: false,
+    pexelsQuery: 'cute couple birthday celebration',
+    seoTitle: 'Happy Birthday Wishes & Shayari for Girlfriend & Boyfriend in Hindi | Vibears',
+    seoDesc:
+      'Sweet and romantic Happy Birthday wishes, quotes, and shayari for GF and BF in Hindi & Hinglish.',
+    introText:
+      'Girlfriend aur Boyfriend ke liye pyaar bhari Happy Birthday wishes, quotes aur status shayari.',
+  },
+  {
+    id: 34,
+    name: 'Birthday: Brother, Sister & Friends',
+    nameHindi: 'जन्मदिन शायरी (भाई-बहन-दोस्त)',
+    slug: 'birthday-wishes-brother-sister-friends',
+    isAdult: false,
+    pexelsQuery: 'friends birthday party sparklers',
+    seoTitle: 'Happy Birthday Wishes for Brother, Sister & Best Friends in Hindi | Vibears',
+    seoDesc:
+      'Best Happy Birthday wishes, funny quotes, and shayari for Brother, Sister, and Friends in Hindi & Hinglish.',
+    introText:
+      'Bhai, Behan aur Best Friends ke birthday par bhejne ke liye dil se likhi wishes aur funny quotes.',
+  },
   // 18+ Spicy Categories
   {
     id: 13,
@@ -431,6 +470,32 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
       'Sensual 2 to 6 line late-night bold & romantic 18+ shayari in Hindi & Hinglish.',
     introText:
       'Aadhi raat ke jazbaat aur bold khwahishon par 2 se 6 line ki 18+ shayariyan.',
+  },
+  {
+    id: 35,
+    name: 'Spicy Birthday: GF & BF 18+',
+    nameHindi: 'स्पाइसी बर्थडे शायरी (GF-BF 18+)',
+    slug: 'spicy-birthday-wishes-gf-bf-18-plus',
+    isAdult: true,
+    pexelsQuery: 'crimson dark neon romantic',
+    seoTitle: 'Spicy & Naughty 18+ Birthday Wishes for GF & BF in Hindi & Hinglish | SpicyShayari',
+    seoDesc:
+      'Bold, flirty, and naughty 18+ Happy Birthday wishes & quotes for Girlfriend and Boyfriend.',
+    introText:
+      'GF aur BF ke birthday par thoda bold, flirty aur naughty andaaz mein 18+ birthday wishes.',
+  },
+  {
+    id: 36,
+    name: 'Hot Birthday: Husband & Wife 18+',
+    nameHindi: 'हॉट बर्थडे शायरी (पति-पत्नी 18+)',
+    slug: 'hot-birthday-wishes-husband-wife-18-plus',
+    isAdult: true,
+    pexelsQuery: 'velvet red candle night',
+    seoTitle: 'Hot & Bold 18+ Birthday Wishes for Husband & Wife in Hindi | SpicyShayari',
+    seoDesc:
+      'Passionate, sensual, and spicy 18+ Happy Birthday wishes & shayari for Husband and Wife.',
+    introText:
+      'Husband aur Wife ke liye passionate, teasing aur spicy 18+ birthday wishes aur romantic quotes.',
   },
 ];
 

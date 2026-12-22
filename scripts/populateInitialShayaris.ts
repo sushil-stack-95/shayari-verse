@@ -24,6 +24,7 @@ async function fetchBatch(
   if (!apiKey) throw new Error('OPENROUTER_API_KEY missing in .env');
 
   const model = process.env.OPENROUTER_MODEL || 'google/gemini-3.8-flash';
+  const isBirthday = categorySlug.includes('birthday');
   const isPoem = categorySlug === 'hindi-poems-kavita-shayari';
   const isMultiLine = [
     'zindagi-haqeeqat-shayari-hindi',
@@ -31,17 +32,21 @@ async function fetchBatch(
     'intimate-midnight-cravings-18-plus',
   ].includes(categorySlug);
 
-  const tone = isAdult
-    ? 'Extra bold, passionate, sensual, teasing, and naughty 18+ Hindi/Hinglish shayari for adults (keep it playfully explicit/double-meaning and romantic, no hate speech).'
-    : isPoem
-      ? 'Soulful, rhythmic, emotional 6 to 10 line Hindi & Hinglish poems/nazms.'
-      : 'Original, heart-touching, crisp, relatable Hindi/Hinglish shayari for WhatsApp Status & Reels.';
+  const tone = isBirthday
+    ? isAdult
+      ? 'Bold, flirty, sensual, and naughty 18+ Happy Birthday wishes & shayari quotes in Hindi/Hinglish tailored specifically to the relationship in the category name.'
+      : 'Warm, heart-touching, joyful, and memorable Happy Birthday wishes & shayari quotes in Hindi/Hinglish tailored specifically to the relationship in the category name.'
+    : isAdult
+      ? 'Extra bold, passionate, sensual, teasing, and naughty 18+ Hindi/Hinglish shayari for adults (keep it playfully explicit/double-meaning and romantic, no hate speech).'
+      : isPoem
+        ? 'Soulful, rhythmic, emotional 6 to 10 line Hindi & Hinglish poems/nazms.'
+        : 'Original, heart-touching, crisp, relatable Hindi/Hinglish shayari for WhatsApp Status & Reels.';
 
   const lineRule = isPoem
     ? 'Each item MUST have "textHindi" (Devanagari Hindi, 6 to 10 lines separated by \\n), "textHinglish" (Roman Hinglish, 6 to 10 lines separated by \\n), "lineCount" (between 6 and 10), and "shortTitle" (3-5 English/Hinglish words).'
     : isMultiLine
       ? 'Each item MUST vary between 2, 4, and 6 lines (mix of 2-line, 4-line, and 6-line shayaris separated by \\n) in both "textHindi" and "textHinglish", with accurate "lineCount" (2, 4, or 6) and "shortTitle" (3-5 English/Hinglish words).'
-      : 'Each item must have "textHindi" (Devanagari Hindi, 2 lines separated by \\n), "textHinglish" (Roman Hinglish, 2 lines separated by \\n), "lineCount" (2 or 4), and "shortTitle" (3-5 English/Hinglish words).';
+      : 'Each item must have "textHindi" (Devanagari Hindi, 2 to 4 lines separated by \\n), "textHinglish" (Roman Hinglish, 2 to 4 lines separated by \\n), "lineCount" (2 or 4), and "shortTitle" (3-5 English/Hinglish words).';
 
   const prompt = `Generate ${count} completely unique, fresh ${categoryName} items (Batch #${batchNum}).
 Tone: ${tone}
