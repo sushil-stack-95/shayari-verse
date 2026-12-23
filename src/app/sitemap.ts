@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [categories, shayaris] = await Promise.all([
     getCategories(isAdult),
-    getShayaris({ isAdult, limit: 1000 }),
+    getShayaris({ isAdult, limit: 50000 }),
   ]);
 
   const now = new Date();

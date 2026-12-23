@@ -3,6 +3,8 @@ import { getCurrentSession } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import { prisma } from '@/lib/prisma';
 import { FALLBACK_SHAYARIS } from '@/lib/fallback-data';
+import { pingIndexNow } from '@/jobs/pingSearchEngines';
+import { CLEAN_SITE_URL, SPICY_SITE_URL } from '@/lib/seo';
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -51,6 +53,12 @@ export async function PATCH(req: NextRequest) {
     where: { id },
     data: { status },
   });
+
+  if (status === 'PUBLISHED') {
+    const baseUrl = updated.isAdult ? SPICY_SITE_URL : CLEAN_SITE_URL;
+    void pingIndexNow([`${baseUrl}/shayari/${updated.slug}`], updated.isAdult);
+  }
+
   return NextResponse.json({ shayari: updated });
 }
 

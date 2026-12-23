@@ -4,6 +4,8 @@ import { getCurrentSession } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import { prisma } from '@/lib/prisma';
 import { FALLBACK_CATEGORIES } from '@/lib/fallback-data';
+import { pingIndexNow } from '@/jobs/pingSearchEngines';
+import { CLEAN_SITE_URL, SPICY_SITE_URL } from '@/lib/seo';
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -104,6 +106,9 @@ export async function POST(req: NextRequest) {
         introText,
       },
     });
+
+    const baseUrl = isAdult ? SPICY_SITE_URL : CLEAN_SITE_URL;
+    void pingIndexNow([`${baseUrl}/${category.slug}`], isAdult);
 
     return NextResponse.json({ category }, { status: 201 });
   } catch {
