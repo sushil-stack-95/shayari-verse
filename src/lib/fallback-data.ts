@@ -366,6 +366,32 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
     introText:
       'Bhai, Behan aur Best Friends ke birthday par bhejne ke liye dil se likhi wishes aur funny quotes.',
   },
+  {
+    id: 37,
+    name: 'Christmas Day Wishes & Shayari',
+    nameHindi: 'क्रिसमस शायरी व शुभकामनाएं',
+    slug: 'christmas-wishes-shayari-hindi',
+    isAdult: false,
+    pexelsQuery: 'christmas tree lights winter celebration',
+    seoTitle: 'Merry Christmas Wishes, Quotes & Shayari in Hindi | Vibears',
+    seoDesc:
+      'Heartwarming Merry Christmas wishes, festive quotes, and shayari in Hindi & Hinglish for family, friends, and loved ones.',
+    introText:
+      'Merry Christmas! Apno, doston aur loved ones ko bhejne ke liye khushiyon bhari Christmas shayari aur festive wishes.',
+  },
+  {
+    id: 38,
+    name: 'New Year Wishes & Shayari',
+    nameHindi: 'नए साल की शायरी',
+    slug: 'new-year-wishes-shayari-hindi',
+    isAdult: false,
+    pexelsQuery: 'new year fireworks celebration midnight',
+    seoTitle: 'Happy New Year Wishes, Quotes & Shayari in Hindi | Vibears',
+    seoDesc:
+      'Best Happy New Year wishes, inspirational quotes, and romantic shayari in Hindi & Hinglish to welcome the new year.',
+    introText:
+      'Naye saal ki nayi shuruwat ke liye dil ko chhoo lene wali Happy New Year shayari, quotes aur wishes.',
+  },
   // 18+ Spicy Categories
   {
     id: 13,
@@ -496,6 +522,32 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
       'Passionate, sensual, and spicy 18+ Happy Birthday wishes & shayari for Husband and Wife.',
     introText:
       'Husband aur Wife ke liye passionate, teasing aur spicy 18+ birthday wishes aur romantic quotes.',
+  },
+  {
+    id: 39,
+    name: 'Naughty Christmas Wishes 18+',
+    nameHindi: 'नॉटी क्रिसमस शायरी 18+',
+    slug: 'spicy-christmas-wishes-18-plus',
+    isAdult: true,
+    pexelsQuery: 'cozy winter night red lights',
+    seoTitle: 'Naughty & Spicy 18+ Christmas Wishes & Shayari in Hindi | SpicyShayari',
+    seoDesc:
+      'Flirty, bold, and naughty 18+ Christmas wishes & winter romance shayari in Hindi & Hinglish for couples.',
+    introText:
+      'Sard Christmas night ko aur bhi garam karne ke liye flirty, naughty aur bold 18+ Christmas wishes aur shayari.',
+  },
+  {
+    id: 40,
+    name: 'Spicy New Year Wishes 18+',
+    nameHindi: 'स्पाइसी न्यू ईयर शायरी 18+',
+    slug: 'spicy-new-year-wishes-18-plus',
+    isAdult: true,
+    pexelsQuery: 'midnight party champagne dark neon',
+    seoTitle: 'Spicy & Bold 18+ Happy New Year Wishes & Shayari in Hindi | SpicyShayari',
+    seoDesc:
+      'Sensual, flirty, and bold 18+ Happy New Year midnight wishes & shayari in Hindi & Hinglish for partners.',
+    introText:
+      'Midnight countdown aur naye saal ki pehli raat ke liye teasing, passionate aur bold 18+ New Year wishes.',
   },
 ];
 

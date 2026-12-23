@@ -25,6 +25,8 @@ async function fetchBatch(
 
   const model = process.env.OPENROUTER_MODEL || 'google/gemini-3.8-flash';
   const isBirthday = categorySlug.includes('birthday');
+  const isChristmas = categorySlug.includes('christmas');
+  const isNewYear = categorySlug.includes('new-year');
   const isPoem = categorySlug === 'hindi-poems-kavita-shayari';
   const isMultiLine = [
     'zindagi-haqeeqat-shayari-hindi',
@@ -36,11 +38,19 @@ async function fetchBatch(
     ? isAdult
       ? 'Bold, flirty, sensual, and naughty 18+ Happy Birthday wishes & shayari quotes in Hindi/Hinglish tailored specifically to the relationship in the category name.'
       : 'Warm, heart-touching, joyful, and memorable Happy Birthday wishes & shayari quotes in Hindi/Hinglish tailored specifically to the relationship in the category name.'
-    : isAdult
-      ? 'Extra bold, passionate, sensual, teasing, and naughty 18+ Hindi/Hinglish shayari for adults (keep it playfully explicit/double-meaning and romantic, no hate speech).'
-      : isPoem
-        ? 'Soulful, rhythmic, emotional 6 to 10 line Hindi & Hinglish poems/nazms.'
-        : 'Original, heart-touching, crisp, relatable Hindi/Hinglish shayari for WhatsApp Status & Reels.';
+    : isChristmas
+      ? isAdult
+        ? 'Naughty, flirty, cozy winter-night, and bold 18+ Merry Christmas wishes & shayari in Hindi/Hinglish (playful Santa, mistletoe, winter warmth, couple teasing; no hate speech).'
+        : 'Joyful, heartwarming, festive Merry Christmas wishes, Santa/winter magic, and shayari in Hindi/Hinglish for family, friends, and loved ones.'
+      : isNewYear
+        ? isAdult
+          ? 'Bold, sensual, teasing, midnight party & champagne 18+ Happy New Year wishes & shayari in Hindi/Hinglish for couples/partners.'
+          : 'Uplifting, celebratory, hopeful, and heart-touching Happy New Year wishes, new beginnings, and shayari in Hindi/Hinglish.'
+        : isAdult
+          ? 'Extra bold, passionate, sensual, teasing, and naughty 18+ Hindi/Hinglish shayari for adults (keep it playfully explicit/double-meaning and romantic, no hate speech).'
+          : isPoem
+            ? 'Soulful, rhythmic, emotional 6 to 10 line Hindi & Hinglish poems/nazms.'
+            : 'Original, heart-touching, crisp, relatable Hindi/Hinglish shayari for WhatsApp Status & Reels.';
 
   const lineRule = isPoem
     ? 'Each item MUST have "textHindi" (Devanagari Hindi, 6 to 10 lines separated by \\n), "textHinglish" (Roman Hinglish, 6 to 10 lines separated by \\n), "lineCount" (between 6 and 10), and "shortTitle" (3-5 English/Hinglish words).'
