@@ -23,6 +23,7 @@ import {
 } from '@/lib/card-themes';
 import { exportWhatsAppMp4 } from '@/lib/mp4-exporter';
 import { saveMediaFile, shareMediaFile } from '@/lib/native-bridge';
+import { AdsterraBanner } from './AdsterraBanner';
 import { useScript, type ScriptMode } from './ScriptContext';
 
 interface CardReelStudioProps {
@@ -928,6 +929,10 @@ export function CardReelStudio({
                 />
               </div>
             </div>
+
+            {watermarkDomain.includes('spicy') && (
+              <AdsterraBanner variant="banner-320x50" className="pt-1" />
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <button
