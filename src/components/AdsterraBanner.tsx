@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isCapacitorApp } from '@/lib/native-bridge';
 
-type AdsterraVariant = 'native' | 'banner-320x50' | 'banner-300x250';
+type AdsterraVariant = 'native' | 'banner-320x50' | 'banner-300x250' | 'social-bar';
 
 interface AdsterraBannerProps {
   variant: AdsterraVariant;
@@ -11,9 +11,10 @@ interface AdsterraBannerProps {
 }
 
 const NATIVE_KEY = 'e19dac97241285e429ea48190867b37d';
+const SOCIAL_BAR_SRC = 'https://bicea.org/14/3cd96d919950a68ade15246eb6b3aa01';
 
 const BANNER_CONFIG: Record<
-  Exclude<AdsterraVariant, 'native'>,
+  Exclude<AdsterraVariant, 'native' | 'social-bar'>,
   { key: string; width: number; height: number; src: string }
 > = {
   'banner-320x50': {
@@ -43,6 +44,17 @@ export function AdsterraBanner({ variant, className = '' }: AdsterraBannerProps)
 
   useEffect(() => {
     if (inApp) return;
+
+    if (variant === 'social-bar') {
+      const existing = document.querySelector(`script[src="${SOCIAL_BAR_SRC}"]`);
+      if (existing) return;
+      const script = document.createElement('script');
+      script.setAttribute('data-cfasync', 'false');
+      script.src = SOCIAL_BAR_SRC;
+      document.body.appendChild(script);
+      return;
+    }
+
     const host = containerRef.current;
     if (!host) return;
 
@@ -99,6 +111,8 @@ export function AdsterraBanner({ variant, className = '' }: AdsterraBannerProps)
   }, [inApp, variant]);
 
   if (inApp) return null;
+
+  if (variant === 'social-bar') return null;
 
   if (variant === 'native') {
     return (
