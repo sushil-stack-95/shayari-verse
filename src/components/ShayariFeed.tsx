@@ -7,6 +7,7 @@ import type { CategoryItem, ShayariItem } from '@/lib/fallback-data';
 import { ShayariCard } from './ShayariCard';
 import { CardReelStudio } from './CardReelStudio';
 import { AdBanner } from './AdBanner';
+import { AdsterraBanner } from './AdsterraBanner';
 import { useScript } from './ScriptContext';
 
 interface ShayariFeedProps {
@@ -15,6 +16,7 @@ interface ShayariFeedProps {
   activeCategorySlug?: string;
   watermarkDomain?: string;
   enableAds?: boolean;
+  adNetwork?: 'adsense' | 'adsterra';
 }
 
 export function ShayariFeed({
@@ -23,6 +25,7 @@ export function ShayariFeed({
   activeCategorySlug,
   watermarkDomain = 'vibears.in',
   enableAds = false,
+  adNetwork = 'adsense',
 }: ShayariFeedProps) {
   const { favorites } = useScript();
   const [query, setQuery] = useState('');
@@ -143,6 +146,7 @@ export function ShayariFeed({
                   watermarkDomain={watermarkDomain}
                 />
                 {enableAds &&
+                  adNetwork === 'adsense' &&
                   (idx + 1) % 6 === 0 &&
                   idx < 18 && (
                     <div className="md:col-span-2">
@@ -154,6 +158,13 @@ export function ShayariFeed({
                         format="auto"
                         minHeightClass="min-h-[100px]"
                       />
+                    </div>
+                  )}
+                {enableAds &&
+                  adNetwork === 'adsterra' &&
+                  idx === 5 && (
+                    <div className="md:col-span-2">
+                      <AdsterraBanner variant="native" />
                     </div>
                   )}
               </React.Fragment>

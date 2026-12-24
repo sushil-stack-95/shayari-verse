@@ -4,6 +4,7 @@ import { getShayariBySlug, getShayaris } from '@/lib/data';
 import { SPICY_HOSTNAME, SPICY_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
 import { ShayariHeroActions } from '@/components/ShayariHeroActions';
+import { AdsterraBanner } from '@/components/AdsterraBanner';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -54,9 +55,13 @@ export default async function SpicyShayariDetailPage({ params }: Props) {
         />
       </section>
 
+      <AdsterraBanner variant="banner-300x250" />
+
       <ShayariFeed
         shayaris={[item, ...related]}
         watermarkDomain={SPICY_HOSTNAME}
+        enableAds={true}
+        adNetwork="adsterra"
       />
     </div>
   );

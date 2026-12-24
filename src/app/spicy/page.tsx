@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getCategories, getShayaris } from '@/lib/data';
 import { SPICY_HOSTNAME, SPICY_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
+import { AdsterraBanner } from '@/components/AdsterraBanner';
 
 export const metadata: Metadata = {
   title: 'Spicy Vibears (18+) — Bold, Flirty & Double Meaning Shayari',
@@ -38,7 +39,11 @@ export default async function SpicyHomePage() {
         shayaris={shayaris}
         categories={categories}
         watermarkDomain={SPICY_HOSTNAME}
+        enableAds={true}
+        adNetwork="adsterra"
       />
+
+      <AdsterraBanner variant="banner-300x250" />
     </div>
   );
 }

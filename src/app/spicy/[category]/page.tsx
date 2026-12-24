@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getCategories, getCategoryBySlug, getShayaris } from '@/lib/data';
 import { SPICY_HOSTNAME, SPICY_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
+import { AdsterraBanner } from '@/components/AdsterraBanner';
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -49,7 +50,11 @@ export default async function SpicyCategoryPage({ params }: Props) {
         categories={categories}
         activeCategorySlug={cat.slug}
         watermarkDomain={SPICY_HOSTNAME}
+        enableAds={true}
+        adNetwork="adsterra"
       />
+
+      <AdsterraBanner variant="banner-300x250" />
     </div>
   );
 }
