@@ -14,7 +14,7 @@ export function proxy(req: NextRequest) {
   const isSpicy = isSpicyHost(hostHeader);
 
   if (isSpicy) {
-    if (!url.pathname.startsWith('/spicy')) {
+    if (url.pathname !== '/spicy' && !url.pathname.startsWith('/spicy/')) {
       url.pathname = `/spicy${url.pathname === '/' ? '' : url.pathname}`;
       return NextResponse.rewrite(url);
     }
@@ -22,7 +22,7 @@ export function proxy(req: NextRequest) {
   }
 
   // Main clean domain (vibears.in): block direct /spicy access to protect AdSense & SafeSearch
-  if (!isSpicy && url.pathname.startsWith('/spicy')) {
+  if (!isSpicy && (url.pathname === '/spicy' || url.pathname.startsWith('/spicy/'))) {
     return NextResponse.redirect(new URL('/', req.url));
   }
 
