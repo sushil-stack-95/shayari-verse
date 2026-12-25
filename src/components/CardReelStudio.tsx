@@ -616,7 +616,7 @@ export function CardReelStudio({
 
         <div className="overflow-y-auto p-4 sm:p-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-          <div className="flex flex-col items-center gap-2.5 bg-black/40 rounded-2xl p-4 border border-white/5">
+          <div className="md:sticky md:top-0 flex flex-col items-center gap-2.5 bg-black/40 rounded-2xl p-4 border border-white/5">
             <canvas
               ref={canvasRef}
               onPointerDown={(e) => {
