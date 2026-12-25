@@ -13,6 +13,7 @@ export interface ShayariItem {
   defaultBgUrl: string | null;
   categorySlug?: string;
   categoryName?: string;
+  translations?: Record<string, { text: string; romanText?: string }>;
 }
 
 export interface CategoryItem {

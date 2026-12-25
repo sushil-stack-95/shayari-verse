@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ExternalLink, Gift, Languages, Sparkles, X } from 'lucide-react';
 import { useScript } from './ScriptContext';
 import type { AffiliateProduct } from '@/lib/affiliates';
+import { SUPPORTED_LANGUAGES, type LangCode } from '@/lib/languages';
 
 interface HeaderProps {
   brandName?: string;
@@ -24,7 +25,7 @@ export function Header({
   brandName = 'Vibears',
   isSpicy = false,
 }: HeaderProps) {
-  const { script, toggleScript, favorites } = useScript();
+  const { script, setScript, lang, setLang, favorites } = useScript();
   const [products, setProducts] = useState<AffiliateProduct[]>([]);
   const [tickerIdx, setTickerIdx] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -114,19 +115,42 @@ export function Header({
               Saved: {favorites.length}
             </span>
 
-            <button
-              type="button"
-              onClick={toggleScript}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-white/10 transition cursor-pointer"
-            >
-              <Languages className="h-3.5 w-3.5 text-rose-400" />
-              <span className="hidden sm:inline">
-                {script === 'hindi' ? 'हिंदी (Devanagari)' : 'Hinglish (Roman)'}
-              </span>
-              <span className="sm:hidden">
-                {script === 'hindi' ? 'हिंदी' : 'Hinglish'}
-              </span>
-            </button>
+            <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-semibold text-zinc-100">
+              <Languages className="h-3.5 w-3.5 text-rose-400 shrink-0" />
+              <select
+                aria-label="Select language"
+                value={lang === 'hi' ? `hi-${script}` : lang}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'hi-hindi') {
+                    setLang('hi');
+                    setScript('hindi');
+                  } else if (val === 'hi-hinglish') {
+                    setLang('hi');
+                    setScript('hinglish');
+                  } else {
+                    setLang(val as LangCode);
+                  }
+                }}
+                className="bg-transparent text-xs font-semibold text-zinc-100 focus:outline-none cursor-pointer pr-1"
+              >
+                <option value="hi-hindi" className="bg-[#0d0d14] text-white">
+                  हिंदी (Devanagari)
+                </option>
+                <option value="hi-hinglish" className="bg-[#0d0d14] text-white">
+                  Hinglish (Roman)
+                </option>
+                {SUPPORTED_LANGUAGES.filter((l) => l.code !== 'hi').map((l) => (
+                  <option
+                    key={l.code}
+                    value={l.code}
+                    className="bg-[#0d0d14] text-white"
+                  >
+                    {l.nativeLabel} ({l.label})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 

@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { FALLBACK_CATEGORIES, FALLBACK_SHAYARIS } from '../src/lib/fallback-data';
 import { hashPassword } from '../src/lib/auth';
 import giftsData from '../src/data/gifts.json';
+import starterTranslations from '../src/data/translations-starter.json';
 
 const prisma = new PrismaClient();
 
@@ -101,6 +102,36 @@ async function main() {
   if (linkRows.length > 0) {
     await prisma.shayariCategory.createMany({
       data: linkRows,
+      skipDuplicates: true,
+    });
+  }
+
+  // Seed Phase 1 multilingual translations (English & Punjabi) idempotently
+  const transRows: Array<{
+    shayariId: number;
+    lang: string;
+    text: string;
+    romanText: string | null;
+  }> = [];
+  for (const t of starterTranslations as Array<{
+    slug: string;
+    lang: string;
+    text: string;
+    romanText?: string;
+  }>) {
+    const shayariId = shayariIdBySlug.get(t.slug);
+    if (shayariId && t.text) {
+      transRows.push({
+        shayariId,
+        lang: t.lang,
+        text: t.text,
+        romanText: t.romanText || null,
+      });
+    }
+  }
+  if (transRows.length > 0) {
+    await prisma.shayariTranslation.createMany({
+      data: transRows,
       skipDuplicates: true,
     });
   }

@@ -109,6 +109,7 @@ export async function getShayaris(options: {
           include: { category: true },
           take: 1,
         },
+        translations: true,
       },
       orderBy: { createdAt: 'desc' },
       take: limit,
@@ -116,20 +117,30 @@ export async function getShayaris(options: {
 
     if (rows.length === 0) return fallback;
 
-    return rows.map((r) => ({
-      id: r.id,
-      slug: r.slug,
-      textHindi: r.textHindi,
-      textHinglish: r.textHinglish,
-      lineCount: r.lineCount,
-      mood: r.mood,
-      isAdult: r.isAdult,
-      viewsCount: r.viewsCount,
-      sharesCount: r.sharesCount,
-      defaultBgUrl: r.defaultBgUrl,
-      categorySlug: r.categories[0]?.category.slug,
-      categoryName: r.categories[0]?.category.name,
-    }));
+    return rows.map((r) => {
+      const translations: Record<string, { text: string; romanText?: string }> = {};
+      for (const t of r.translations) {
+        translations[t.lang] = {
+          text: t.text,
+          romanText: t.romanText || undefined,
+        };
+      }
+      return {
+        id: r.id,
+        slug: r.slug,
+        textHindi: r.textHindi,
+        textHinglish: r.textHinglish,
+        lineCount: r.lineCount,
+        mood: r.mood,
+        isAdult: r.isAdult,
+        viewsCount: r.viewsCount,
+        sharesCount: r.sharesCount,
+        defaultBgUrl: r.defaultBgUrl,
+        categorySlug: r.categories[0]?.category.slug,
+        categoryName: r.categories[0]?.category.name,
+        translations,
+      };
+    });
   } catch {
     return fallback;
   }
@@ -153,9 +164,17 @@ export async function getShayariBySlug(
           include: { category: true },
           take: 1,
         },
+        translations: true,
       },
     });
     if (!r) return fallback;
+    const translations: Record<string, { text: string; romanText?: string }> = {};
+    for (const t of r.translations) {
+      translations[t.lang] = {
+        text: t.text,
+        romanText: t.romanText || undefined,
+      };
+    }
     return {
       id: r.id,
       slug: r.slug,
@@ -169,6 +188,7 @@ export async function getShayariBySlug(
       defaultBgUrl: r.defaultBgUrl,
       categorySlug: r.categories[0]?.category.slug,
       categoryName: r.categories[0]?.category.name,
+      translations,
     };
   } catch {
     return fallback;

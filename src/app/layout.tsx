@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import {
   Geist,
   Kalam,
+  Noto_Nastaliq_Urdu,
   Noto_Sans_Devanagari,
+  Noto_Sans_Gurmukhi,
   Poppins,
   Tiro_Devanagari_Hindi,
 } from 'next/font/google';
@@ -18,6 +20,18 @@ const notoDevanagari = Noto_Sans_Devanagari({
   variable: '--font-devanagari',
   subsets: ['devanagari'],
   weight: ['400', '500', '600', '700'],
+});
+
+const notoGurmukhi = Noto_Sans_Gurmukhi({
+  variable: '--font-gurmukhi',
+  subsets: ['gurmukhi'],
+  weight: ['400', '600', '700'],
+});
+
+const notoUrdu = Noto_Nastaliq_Urdu({
+  variable: '--font-urdu',
+  subsets: ['arabic'],
+  weight: ['400', '700'],
 });
 
 const kalamFont = Kalam({
@@ -75,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="hi"
-      className={`${geistSans.variable} ${notoDevanagari.variable} ${kalamFont.variable} ${tiroHindi.variable} ${poppinsFont.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${notoDevanagari.variable} ${notoGurmukhi.variable} ${notoUrdu.variable} ${kalamFont.variable} ${tiroHindi.variable} ${poppinsFont.variable} dark h-full antialiased`}
     >
       <body className="min-h-full bg-[#06060a] text-zinc-100 flex flex-col selection:bg-rose-500/30 selection:text-rose-200">
         {children}

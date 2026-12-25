@@ -25,6 +25,7 @@ import {
 import { exportWhatsAppMp4 } from '@/lib/mp4-exporter';
 import { saveMediaFile, shareMediaFile } from '@/lib/native-bridge';
 import { AdsterraBanner } from './AdsterraBanner';
+import { getLanguageMeta, getShayariTextForLang } from '@/lib/languages';
 import { useScript, type ScriptMode } from './ScriptContext';
 
 interface CardReelStudioProps {
@@ -125,7 +126,7 @@ export function CardReelStudio({
   onClose,
   watermarkDomain = 'shayari.vibears.in',
 }: CardReelStudioProps) {
-  const { script } = useScript();
+  const { script, lang } = useScript();
   const [studioScript, setStudioScript] = useState<ScriptMode>(script);
   const [aspect, setAspect] = useState<'9:16' | '1:1'>('9:16');
   const [themeIndex, setThemeIndex] = useState(0);
@@ -202,9 +203,7 @@ export function CardReelStudio({
       setCustomText(
         shayari.id === -1
           ? ''
-          : script === 'hindi'
-            ? shayari.textHindi
-            : shayari.textHinglish
+          : getShayariTextForLang(shayari, lang, script)
       );
       setThemeIndex(getDefaultThemeIndex(shayari));
       loadArtBackground(getDefaultArtUrl(shayari));
@@ -304,9 +303,8 @@ export function CardReelStudio({
 
       const text = isCustomMode
         ? customText.trim() || 'अपनी शायरी यहाँ लिखें...'
-        : studioScript === 'hindi'
-          ? shayari.textHindi
-          : shayari.textHinglish;
+        : getShayariTextForLang(shayari, lang, studioScript);
+      const langMeta = getLanguageMeta(lang);
       const activeFontStack =
         FONT_STYLES.find((f) => f.id === fontStyleId)?.stack ||
         FONT_STYLES[0].stack;
@@ -314,6 +312,7 @@ export function CardReelStudio({
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = textColor;
+      ctx.direction = langMeta.dir;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(0,0,0,0.65)';
@@ -383,6 +382,7 @@ export function CardReelStudio({
       fontSize,
       fontStyleId,
       isCustomMode,
+      lang,
       shayari,
       studioScript,
       textColor,
@@ -445,9 +445,7 @@ export function CardReelStudio({
     if (!canvas) return;
     const activeText = isCustomMode
       ? customText.trim() || shayari.textHinglish
-      : studioScript === 'hindi'
-        ? shayari.textHindi
-        : shayari.textHinglish;
+      : getShayariTextForLang(shayari, lang, studioScript);
     const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
 
     canvas.toBlob(async (blob) => {
@@ -482,9 +480,7 @@ export function CardReelStudio({
       if (shareAfter) {
         const activeText = isCustomMode
           ? customText.trim() || shayari.textHinglish
-          : studioScript === 'hindi'
-            ? shayari.textHindi
-            : shayari.textHinglish;
+          : getShayariTextForLang(shayari, lang, studioScript);
         const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
         const file = new File([blob], filename, { type: mimeType });
         const shared = await shareMediaFile(file, activeText, shareUrl);
@@ -804,9 +800,7 @@ export function CardReelStudio({
                 value={
                   isCustomMode
                     ? customText
-                    : studioScript === 'hindi'
-                      ? shayari.textHindi
-                      : shayari.textHinglish
+                    : getShayariTextForLang(shayari, lang, studioScript)
                 }
                 onChange={(e) => {
                   setIsCustomMode(true);

@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
 import { getCategories, getShayaris } from '@/lib/data';
 import { getBaseUrlForHost, isSpicyHost } from '@/lib/seo';
+import { SUPPORTED_LANGUAGES } from '@/lib/languages';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const hdrs = await headers();
@@ -31,6 +32,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.9,
+    });
+  }
+
+  for (const l of SUPPORTED_LANGUAGES) {
+    if (l.code === 'hi') continue;
+    entries.push({
+      url: `${baseUrl}/l/${l.code}`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
     });
   }
 

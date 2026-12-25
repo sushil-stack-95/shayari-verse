@@ -50,9 +50,10 @@ model Shayari {
   status       String            @default("PUBLISHED")
   viewsCount   Int               @default(0)
   sharesCount  Int               @default(0)
-  defaultBgUrl String?           @db.Text
+  defaultBgUrl String?              @db.Text
   categories   ShayariCategory[]
-  createdAt    DateTime          @default(now())
+  translations ShayariTranslation[]
+  createdAt    DateTime             @default(now())
 
   @@index([isAdult, status, lineCount])
   @@index([mood, isAdult])
@@ -102,4 +103,17 @@ model AffiliateProduct {
   updatedAt    DateTime @updatedAt
 
   @@index([category, isActive])
+}
+
+model ShayariTranslation {
+  id        Int      @id @default(autoincrement())
+  shayariId Int
+  lang      String
+  text      String   @db.Text
+  romanText String?  @db.Text
+  shayari   Shayari  @relation(fields: [shayariId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([shayariId, lang])
+  @@index([lang])
 }

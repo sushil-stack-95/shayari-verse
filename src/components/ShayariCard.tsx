@@ -6,6 +6,7 @@ import { Check, Copy, Heart, MessageCircle, Share2, Sparkles, Languages } from '
 import type { ShayariItem } from '@/lib/fallback-data';
 import { useScript, type ScriptMode } from './ScriptContext';
 import { openWhatsAppChooser, ShareModal } from './ShareActions';
+import { getLanguageMeta, getShayariTextForLang } from '@/lib/languages';
 
 interface ShayariCardProps {
   shayari: ShayariItem;
@@ -18,14 +19,18 @@ export function ShayariCard({
   onOpenStudio,
   watermarkDomain = 'vibears.in',
 }: ShayariCardProps) {
-  const { script, favorites, toggleFavorite } = useScript();
+  const { script, lang, favorites, toggleFavorite } = useScript();
   const [localScript, setLocalScript] = useState<ScriptMode | null>(null);
   const [copied, setCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
   const activeScript = localScript ?? script;
-  const text =
-    activeScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+  const text = localScript
+    ? activeScript === 'hindi'
+      ? shayari.textHindi
+      : shayari.textHinglish
+    : getShayariTextForLang(shayari, lang, activeScript);
+  const langMeta = getLanguageMeta(localScript ? 'hi' : lang);
   const isFav = favorites.includes(shayari.id);
 
   const handleCopy = async () => {
@@ -80,7 +85,10 @@ export function ShayariCard({
       </div>
 
       <Link href={`/shayari/${shayari.slug}`} className="block mb-5">
-        <p className="whitespace-pre-line text-lg sm:text-xl leading-relaxed font-semibold text-zinc-100 group-hover:text-white transition">
+        <p
+          dir={langMeta.dir}
+          className="whitespace-pre-line text-lg sm:text-xl leading-relaxed font-semibold text-zinc-100 group-hover:text-white transition"
+        >
           {text}
         </p>
       </Link>
