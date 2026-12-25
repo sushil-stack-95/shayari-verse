@@ -4,6 +4,8 @@ import { getCategories, getCategoryBySlug, getShayaris } from '@/lib/data';
 import { CLEAN_HOSTNAME, CLEAN_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
 import { AdBanner } from '@/components/AdBanner';
+import GiftSuggestions from '@/components/GiftSuggestions';
+import { getProductsByCategory } from '@/lib/affiliates';
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -30,10 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
-  const [cat, categories, shayaris] = await Promise.all([
+  const [cat, categories, shayaris, gifts] = await Promise.all([
     getCategoryBySlug(category, false),
     getCategories(false),
     getShayaris({ isAdult: false, categorySlug: category, limit: 100 }),
+    getProductsByCategory(category, 3),
   ]);
 
   if (!cat) notFound();
@@ -89,6 +92,8 @@ export default async function CategoryPage({ params }: Props) {
         watermarkDomain={CLEAN_HOSTNAME}
         enableAds={true}
       />
+
+      <GiftSuggestions products={gifts} />
 
       <AdBanner
         slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER || '2047716749'}

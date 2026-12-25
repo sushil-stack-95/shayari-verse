@@ -5,6 +5,8 @@ import { SPICY_HOSTNAME, SPICY_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
 import { ShayariHeroActions } from '@/components/ShayariHeroActions';
 import { AdsterraBanner } from '@/components/AdsterraBanner';
+import GiftSuggestions from '@/components/GiftSuggestions';
+import { getProductsByCategory } from '@/lib/affiliates';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -62,6 +64,10 @@ export default async function SpicyShayariDetailPage({ params }: Props) {
         watermarkDomain={SPICY_HOSTNAME}
         enableAds={true}
         adNetwork="adsterra"
+      />
+
+      <GiftSuggestions
+        products={await getProductsByCategory(item.categorySlug || item.mood, 3)}
       />
     </div>
   );

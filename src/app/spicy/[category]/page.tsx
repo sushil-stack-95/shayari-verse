@@ -4,6 +4,8 @@ import { getCategories, getCategoryBySlug, getShayaris } from '@/lib/data';
 import { SPICY_HOSTNAME, SPICY_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
 import { AdsterraBanner } from '@/components/AdsterraBanner';
+import GiftSuggestions from '@/components/GiftSuggestions';
+import { getProductsByCategory } from '@/lib/affiliates';
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -23,10 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SpicyCategoryPage({ params }: Props) {
   const { category } = await params;
-  const [cat, categories, shayaris] = await Promise.all([
+  const [cat, categories, shayaris, gifts] = await Promise.all([
     getCategoryBySlug(category, true),
     getCategories(true),
     getShayaris({ isAdult: true, categorySlug: category, limit: 100 }),
+    getProductsByCategory(category, 3),
   ]);
 
   if (!cat) notFound();
@@ -53,6 +56,8 @@ export default async function SpicyCategoryPage({ params }: Props) {
         enableAds={true}
         adNetwork="adsterra"
       />
+
+      <GiftSuggestions products={gifts} />
 
       <AdsterraBanner variant="banner-300x250" />
     </div>

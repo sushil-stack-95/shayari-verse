@@ -6,6 +6,8 @@ import { CLEAN_HOSTNAME, CLEAN_SITE_URL } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
 import { ShayariHeroActions } from '@/components/ShayariHeroActions';
 import { AdBanner } from '@/components/AdBanner';
+import GiftSuggestions from '@/components/GiftSuggestions';
+import { getProductsByCategory } from '@/lib/affiliates';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -120,6 +122,10 @@ export default async function ShayariDetailPage({ params }: Props) {
           enableAds={true}
         />
       </section>
+
+      <GiftSuggestions
+        products={await getProductsByCategory(item.categorySlug || item.mood, 3)}
+      />
 
       <AdBanner
         slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER || '2047716749'}
