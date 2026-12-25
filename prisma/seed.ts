@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import { FALLBACK_CATEGORIES, FALLBACK_SHAYARIS } from '../src/lib/fallback-data';
 import { hashPassword } from '../src/lib/auth';
+import giftsData from '../src/data/gifts.json';
 
 const prisma = new PrismaClient();
 
@@ -114,6 +115,22 @@ async function main() {
       data: { count: 1000 },
     });
   }
+
+  await prisma.affiliateProduct.createMany({
+    data: giftsData.map((g) => ({
+      slug: g.slug,
+      title: g.title,
+      category: g.category,
+      platform: g.platform,
+      affiliateUrl: g.affiliate_url,
+      imageUrl: g.image_url,
+      ctaText: g.cta_text,
+      priceLabel: g.price_label || null,
+      isActive: g.is_active,
+      clicks: g.clicks || 0,
+    })),
+    skipDuplicates: true,
+  });
 
   console.log(
     `Seed completed: ${FALLBACK_CATEGORIES.length} categories, ${shayariRows.length} shayaris.`

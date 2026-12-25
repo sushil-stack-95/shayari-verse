@@ -1,4 +1,5 @@
 import giftsData from '@/data/gifts.json';
+import { prisma } from './prisma';
 
 export type GiftMoodCategory = 'love' | 'sad' | 'birthday' | 'sorry' | 'friendship';
 
@@ -14,6 +15,34 @@ export interface AffiliateProduct {
   price_label?: string | null;
   is_active: boolean;
   clicks: number;
+}
+
+function mapDbRow(row: {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  platform: string;
+  affiliateUrl: string;
+  imageUrl: string;
+  ctaText: string;
+  priceLabel: string | null;
+  isActive: boolean;
+  clicks: number;
+}): AffiliateProduct {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    category: (row.category as GiftMoodCategory) || 'love',
+    platform: (row.platform as AffiliateProduct['platform']) || 'amazon',
+    affiliate_url: row.affiliateUrl,
+    image_url: row.imageUrl,
+    cta_text: row.ctaText,
+    price_label: row.priceLabel,
+    is_active: row.isActive,
+    clicks: row.clicks,
+  };
 }
 
 export function mapCategoryToGiftMood(categorySlugOrMood?: string): GiftMoodCategory {
@@ -34,6 +63,17 @@ export function mapCategoryToGiftMood(categorySlugOrMood?: string): GiftMoodCate
 }
 
 export async function getAllActiveProducts(): Promise<AffiliateProduct[]> {
+  if (process.env.DATABASE_URL) {
+    try {
+      const rows = await prisma.affiliateProduct.findMany({
+        where: { isActive: true },
+        orderBy: { id: 'desc' },
+      });
+      if (rows.length > 0) return rows.map(mapDbRow);
+    } catch {
+      // Fallback to static JSON if DB table not ready
+    }
+  }
   return (giftsData as AffiliateProduct[]).filter((item) => item.is_active);
 }
 
@@ -52,12 +92,32 @@ export async function getProductsByCategory(
 export async function getProductBySlug(
   slug: string
 ): Promise<AffiliateProduct | undefined> {
+  if (process.env.DATABASE_URL) {
+    try {
+      const row = await prisma.affiliateProduct.findFirst({
+        where: { slug, isActive: true },
+      });
+      if (row) return mapDbRow(row);
+    } catch {
+      // Fallback to static JSON
+    }
+  }
   return (giftsData as AffiliateProduct[]).find(
     (item) => item.slug === slug && item.is_active
   );
 }
 
 export async function incrementClickCount(id: number): Promise<void> {
-  // Ready to persist to DB when an affiliate_products table is migrated
+  if (process.env.DATABASE_URL) {
+    try {
+      await prisma.affiliateProduct.update({
+        where: { id },
+        data: { clicks: { increment: 1 } },
+      });
+      return;
+    } catch {
+      // Ignore if item came from static fallback
+    }
+  }
   console.log(`[Affiliate Click] Product ID: ${id}`);
 }

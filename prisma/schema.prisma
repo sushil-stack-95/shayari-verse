@@ -85,3 +85,21 @@ model SiteStat {
   key   String @id
   count Int    @default(0)
 }
+
+model AffiliateProduct {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  title        String
+  category     String   @default("love")
+  platform     String   @default("amazon")
+  affiliateUrl String   @db.Text
+  imageUrl     String   @db.Text
+  ctaText      String   @default("Check Price")
+  priceLabel   String?
+  isActive     Boolean  @default(true)
+  clicks       Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category, isActive])
+}
