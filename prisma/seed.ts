@@ -116,6 +116,11 @@ async function main() {
     });
   }
 
+  await prisma.affiliateProduct.updateMany({
+    where: { affiliateUrl: { contains: 'YOUR-TAG-21' } },
+    data: { isActive: false },
+  });
+
   await prisma.affiliateProduct.createMany({
     data: giftsData.map((g) => ({
       slug: g.slug,

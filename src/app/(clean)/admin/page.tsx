@@ -686,9 +686,11 @@ export default function AdminDashboardPage() {
               >
                 <option value="love">Love / Romantic</option>
                 <option value="birthday">Birthday / Festive</option>
+                <option value="bhakti">Bhakti / Pooja</option>
+                <option value="deals">Credit Cards / Deals</option>
                 <option value="sad">Sad / Poetry Books</option>
                 <option value="sorry">Sorry / Care</option>
-                <option value="friendship">Friendship / Funny</option>
+                <option value="friendship">Friendship / Fashion</option>
               </select>
               <select
                 value={giftPlatform}
@@ -697,7 +699,9 @@ export default function AdminDashboardPage() {
               >
                 <option value="amazon">Amazon</option>
                 <option value="flipkart">Flipkart (EarnKaro)</option>
+                <option value="myntra">Myntra</option>
                 <option value="meesho">Meesho</option>
+                <option value="bank">Bank / Credit Card</option>
               </select>
             </div>
 

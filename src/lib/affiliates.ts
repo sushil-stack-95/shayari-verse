@@ -1,14 +1,21 @@
 import giftsData from '@/data/gifts.json';
 import { prisma } from './prisma';
 
-export type GiftMoodCategory = 'love' | 'sad' | 'birthday' | 'sorry' | 'friendship';
+export type GiftMoodCategory =
+  | 'love'
+  | 'sad'
+  | 'birthday'
+  | 'sorry'
+  | 'friendship'
+  | 'bhakti'
+  | 'deals';
 
 export interface AffiliateProduct {
   id: number;
   slug: string;
   title: string;
   category: GiftMoodCategory;
-  platform: 'amazon' | 'flipkart' | 'meesho';
+  platform: 'amazon' | 'flipkart' | 'meesho' | 'myntra' | 'bank';
   affiliate_url: string;
   image_url: string;
   cta_text: string;
@@ -47,6 +54,12 @@ function mapDbRow(row: {
 
 export function mapCategoryToGiftMood(categorySlugOrMood?: string): GiftMoodCategory {
   const s = (categorySlugOrMood || '').toLowerCase();
+  if (s.includes('mahadev') || s.includes('bhakti') || s.includes('pooja')) {
+    return 'bhakti';
+  }
+  if (s.includes('attitude') || s.includes('motivational') || s.includes('zindagi') || s.includes('desh')) {
+    return 'deals';
+  }
   if (s.includes('birthday') || s.includes('anniversary') || s.includes('new-year') || s.includes('christmas')) {
     return 'birthday';
   }
