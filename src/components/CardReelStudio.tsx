@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Languages,
   Music,
+  PenLine,
   Share2,
   User,
   X,
@@ -134,6 +135,8 @@ export function CardReelStudio({
   const [fontStyleId, setFontStyleId] = useState('modern');
   const [textOffsetX, setTextOffsetX] = useState(0);
   const [textOffsetY, setTextOffsetY] = useState(0);
+  const [customText, setCustomText] = useState('');
+  const [isCustomMode, setIsCustomMode] = useState(false);
   const [authorTag, setAuthorTag] = useState('');
   const [audioPreset, setAudioPreset] = useState<AudioPreset>('lofi');
   const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
@@ -195,6 +198,14 @@ export function CardReelStudio({
     if (!wasOpenRef.current) {
       wasOpenRef.current = true;
       setStudioScript(script);
+      setIsCustomMode(shayari.id === -1);
+      setCustomText(
+        shayari.id === -1
+          ? ''
+          : script === 'hindi'
+            ? shayari.textHindi
+            : shayari.textHinglish
+      );
       setThemeIndex(getDefaultThemeIndex(shayari));
       loadArtBackground(getDefaultArtUrl(shayari));
     }
@@ -291,8 +302,11 @@ export function CardReelStudio({
       ctx.lineWidth = 3;
       ctx.strokeRect(44, 44, width - 88, height - 88);
 
-      const text =
-        studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+      const text = isCustomMode
+        ? customText.trim() || 'अपनी शायरी यहाँ लिखें...'
+        : studioScript === 'hindi'
+          ? shayari.textHindi
+          : shayari.textHinglish;
       const activeFontStack =
         FONT_STYLES.find((f) => f.id === fontStyleId)?.stack ||
         FONT_STYLES[0].stack;
@@ -364,9 +378,11 @@ export function CardReelStudio({
     [
       aspect,
       authorTag,
+      customText,
       darkness,
       fontSize,
       fontStyleId,
+      isCustomMode,
       shayari,
       studioScript,
       textColor,
@@ -427,8 +443,11 @@ export function CardReelStudio({
     await drawFrame(1, 0);
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const activeText =
-      studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+    const activeText = isCustomMode
+      ? customText.trim() || shayari.textHinglish
+      : studioScript === 'hindi'
+        ? shayari.textHindi
+        : shayari.textHinglish;
     const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
 
     canvas.toBlob(async (blob) => {
@@ -461,8 +480,11 @@ export function CardReelStudio({
     const finishWithBlob = async (blob: Blob, ext: string, mimeType: string) => {
       const filename = `${shayari.slug}-reel.${ext}`;
       if (shareAfter) {
-        const activeText =
-          studioScript === 'hindi' ? shayari.textHindi : shayari.textHinglish;
+        const activeText = isCustomMode
+          ? customText.trim() || shayari.textHinglish
+          : studioScript === 'hindi'
+            ? shayari.textHindi
+            : shayari.textHinglish;
         const shareUrl = `https://${watermarkDomain}/shayari/${shayari.slug}`;
         const file = new File([blob], filename, { type: mimeType });
         const shared = await shareMediaFile(file, activeText, shareUrl);
@@ -725,14 +747,74 @@ export function CardReelStudio({
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setStudioScript(studioScript === 'hindi' ? 'hinglish' : 'hindi')
-                }
+                onClick={() => {
+                  const next = studioScript === 'hindi' ? 'hinglish' : 'hindi';
+                  setStudioScript(next);
+                  if (!isCustomMode) {
+                    setCustomText(
+                      next === 'hindi' ? shayari.textHindi : shayari.textHinglish
+                    );
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10 cursor-pointer"
               >
                 <Languages className="w-3.5 h-3.5 text-rose-400" />
                 {studioScript === 'hindi' ? 'हिंदी' : 'Hinglish'}
               </button>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+                  <PenLine className="w-3.5 h-3.5 text-rose-400" />
+                  Write / Edit Custom Shayari
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCustomMode(true);
+                      setCustomText('');
+                    }}
+                    className="text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                  {isCustomMode && shayari.id !== -1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomMode(false);
+                        setCustomText(
+                          studioScript === 'hindi'
+                            ? shayari.textHindi
+                            : shayari.textHinglish
+                        );
+                      }}
+                      className="text-[11px] font-medium text-rose-400 hover:text-rose-300 cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+              <textarea
+                rows={3}
+                maxLength={450}
+                value={
+                  isCustomMode
+                    ? customText
+                    : studioScript === 'hindi'
+                      ? shayari.textHindi
+                      : shayari.textHinglish
+                }
+                onChange={(e) => {
+                  setIsCustomMode(true);
+                  setCustomText(e.target.value);
+                }}
+                placeholder="Apni khud ki shayari, quote ya wish yahan likhein (Enter for new line)..."
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-rose-500/60 focus:outline-none resize-y leading-relaxed"
+              />
             </div>
 
             <div>

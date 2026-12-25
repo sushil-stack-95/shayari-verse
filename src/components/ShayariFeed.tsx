@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { PenLine, Search } from 'lucide-react';
 import type { CategoryItem, ShayariItem } from '@/lib/fallback-data';
 import { ShayariCard } from './ShayariCard';
 import { CardReelStudio } from './CardReelStudio';
@@ -98,7 +98,32 @@ export function ShayariFeed({
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setStudioShayari({
+                id: -1,
+                slug: 'custom-shayari',
+                textHindi: 'अपनी शायरी यहाँ लिखें...',
+                textHinglish: 'Apni shayari yahan likhein...',
+                lineCount: 2,
+                mood: 'Custom',
+                categorySlug: activeCategorySlug || '2-line-heart-touching-shayari',
+                isAdult: watermarkDomain.includes('spicy'),
+                defaultBgUrl: watermarkDomain.includes('spicy')
+                  ? '/bg/spicy-velvet.jpg'
+                  : '/bg/love-couple.jpg',
+                viewsCount: 0,
+                sharesCount: 0,
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-500/20 hover:opacity-95 transition cursor-pointer"
+          >
+            <PenLine className="w-3.5 h-3.5" />
+            Write Your Own
+          </button>
+
           <button
             type="button"
             onClick={() =>
