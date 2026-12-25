@@ -39,13 +39,10 @@ export default async function LanguagePage({ params }: Props) {
   const meta = getLanguageMeta(lang);
   const [categories, shayaris] = await Promise.all([
     getCategories(false),
-    getShayaris({ isAdult: false, limit: 60 }),
+    getShayaris({ isAdult: false, limit: 60, lang }),
   ]);
 
-  const translated = shayaris.filter(
-    (s) => lang === 'hi' || Boolean(s.translations?.[lang]?.text)
-  );
-  const displayList = translated.length > 0 ? translated : shayaris.slice(0, 30);
+  const displayList = shayaris.length > 0 ? shayaris : await getShayaris({ isAdult: false, limit: 30 });
 
   return (
     <div className="space-y-8">
@@ -82,6 +79,7 @@ export default async function LanguagePage({ params }: Props) {
         categories={categories}
         watermarkDomain={CLEAN_HOSTNAME}
         enableAds={true}
+        forcedLang={meta.code}
       />
     </div>
   );

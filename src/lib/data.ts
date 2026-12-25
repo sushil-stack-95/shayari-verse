@@ -80,8 +80,9 @@ export async function getShayaris(options: {
   isAdult: boolean;
   categorySlug?: string;
   limit?: number;
+  lang?: string;
 }): Promise<ShayariItem[]> {
-  const { isAdult, categorySlug, limit = 100 } = options;
+  const { isAdult, categorySlug, limit = 100, lang } = options;
 
   const fallback = FALLBACK_SHAYARIS.filter((s) => {
     if (s.isAdult !== isAdult) return false;
@@ -100,6 +101,13 @@ export async function getShayaris(options: {
           ? {
               categories: {
                 some: { category: { slug: categorySlug } },
+              },
+            }
+          : {}),
+        ...(lang && lang !== 'hi'
+          ? {
+              translations: {
+                some: { lang },
               },
             }
           : {}),

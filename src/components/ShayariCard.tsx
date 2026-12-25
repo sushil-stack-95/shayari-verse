@@ -12,25 +12,39 @@ interface ShayariCardProps {
   shayari: ShayariItem;
   onOpenStudio: (shayari: ShayariItem) => void;
   watermarkDomain?: string;
+  forcedLang?: import('@/lib/languages').LangCode;
+  extraTranslation?: { text: string; romanText?: string };
 }
 
 export function ShayariCard({
   shayari,
   onOpenStudio,
   watermarkDomain = 'vibears.in',
+  forcedLang,
+  extraTranslation,
 }: ShayariCardProps) {
   const { script, lang, favorites, toggleFavorite } = useScript();
   const [localScript, setLocalScript] = useState<ScriptMode | null>(null);
   const [copied, setCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
+  const effectiveLang = forcedLang || lang;
   const activeScript = localScript ?? script;
+  const mergedShayari = extraTranslation
+    ? {
+        ...shayari,
+        translations: {
+          ...shayari.translations,
+          [effectiveLang]: extraTranslation,
+        },
+      }
+    : shayari;
   const text = localScript
     ? activeScript === 'hindi'
       ? shayari.textHindi
       : shayari.textHinglish
-    : getShayariTextForLang(shayari, lang, activeScript);
-  const langMeta = getLanguageMeta(localScript ? 'hi' : lang);
+    : getShayariTextForLang(mergedShayari, effectiveLang, activeScript);
+  const langMeta = getLanguageMeta(localScript ? 'hi' : effectiveLang);
   const isFav = favorites.includes(shayari.id);
 
   const handleCopy = async () => {

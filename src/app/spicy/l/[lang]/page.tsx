@@ -30,13 +30,10 @@ export default async function SpicyLanguagePage({ params }: Props) {
   const meta = getLanguageMeta(lang);
   const [categories, shayaris] = await Promise.all([
     getCategories(true),
-    getShayaris({ isAdult: true, limit: 60 }),
+    getShayaris({ isAdult: true, limit: 60, lang }),
   ]);
 
-  const translated = shayaris.filter(
-    (s) => lang === 'hi' || Boolean(s.translations?.[lang]?.text)
-  );
-  const displayList = translated.length > 0 ? translated : shayaris.slice(0, 30);
+  const displayList = shayaris.length > 0 ? shayaris : await getShayaris({ isAdult: true, limit: 30 });
 
   return (
     <div className="space-y-8">
@@ -68,6 +65,7 @@ export default async function SpicyLanguagePage({ params }: Props) {
         watermarkDomain={SPICY_HOSTNAME}
         enableAds={true}
         adNetwork="adsterra"
+        forcedLang={meta.code}
       />
     </div>
   );

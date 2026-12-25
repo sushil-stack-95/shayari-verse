@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PenLine, Search } from 'lucide-react';
 import type { CategoryItem, ShayariItem } from '@/lib/fallback-data';
@@ -9,6 +9,7 @@ import { CardReelStudio } from './CardReelStudio';
 import { AdBanner } from './AdBanner';
 import { AdsterraBanner } from './AdsterraBanner';
 import { useScript } from './ScriptContext';
+import type { LangCode } from '@/lib/languages';
 
 interface ShayariFeedProps {
   shayaris: ShayariItem[];
@@ -17,6 +18,7 @@ interface ShayariFeedProps {
   watermarkDomain?: string;
   enableAds?: boolean;
   adNetwork?: 'adsense' | 'adsterra';
+  forcedLang?: LangCode;
 }
 
 export function ShayariFeed({
@@ -26,8 +28,14 @@ export function ShayariFeed({
   watermarkDomain = 'vibears.in',
   enableAds = false,
   adNetwork = 'adsense',
+  forcedLang,
 }: ShayariFeedProps) {
-  const { favorites } = useScript();
+  const { favorites, lang } = useScript();
+  const activeLang = forcedLang || lang;
+  const [liveTranslations, setLiveTranslations] = useState<
+    Record<string, Record<number, { text: string; romanText?: string }>>
+  >({});
+  const translatingRef = useRef<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<'latest' | 'trending'>('latest');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -53,6 +61,46 @@ export function ShayariFeed({
     }
     return list;
   }, [favorites, onlyFavorites, query, shayaris, sortBy]);
+
+  useEffect(() => {
+    if (activeLang === 'hi') return;
+    const visible = filtered.slice(0, visibleCount);
+    const missingIds = visible
+      .filter(
+        (item) =>
+          item.id > 0 &&
+          !item.translations?.[activeLang]?.text &&
+          !liveTranslations[activeLang]?.[item.id]?.text &&
+          !translatingRef.current.has(`${activeLang}:${item.id}`)
+      )
+      .map((item) => item.id)
+      .slice(0, 20);
+
+    if (missingIds.length === 0) return;
+
+    for (const id of missingIds) {
+      translatingRef.current.add(`${activeLang}:${id}`);
+    }
+
+    fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shayariIds: missingIds, lang: activeLang }),
+    })
+      .then((r) => r.json())
+      .then((data: { translations?: Record<number, { text: string; romanText?: string }> }) => {
+        if (data.translations && Object.keys(data.translations).length > 0) {
+          setLiveTranslations((prev) => ({
+            ...prev,
+            [activeLang]: {
+              ...(prev[activeLang] || {}),
+              ...data.translations,
+            },
+          }));
+        }
+      })
+      .catch(() => {});
+  }, [activeLang, filtered, liveTranslations, visibleCount]);
 
   return (
     <div className="space-y-6">
@@ -169,6 +217,8 @@ export function ShayariFeed({
                   shayari={item}
                   onOpenStudio={setStudioShayari}
                   watermarkDomain={watermarkDomain}
+                  forcedLang={forcedLang}
+                  extraTranslation={liveTranslations[activeLang]?.[item.id]}
                 />
                 {enableAds &&
                   adNetwork === 'adsense' &&
@@ -211,7 +261,17 @@ export function ShayariFeed({
       )}
 
       <CardReelStudio
-        shayari={studioShayari}
+        shayari={
+          studioShayari && liveTranslations[activeLang]?.[studioShayari.id]
+            ? {
+                ...studioShayari,
+                translations: {
+                  ...studioShayari.translations,
+                  [activeLang]: liveTranslations[activeLang][studioShayari.id],
+                },
+              }
+            : studioShayari
+        }
         shayarisList={filtered}
         onSelectShayari={setStudioShayari}
         onClose={() => setStudioShayari(null)}
