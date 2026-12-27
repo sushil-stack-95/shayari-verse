@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { PenLine, Search } from 'lucide-react';
 import type { CategoryItem, ShayariItem } from '@/lib/fallback-data';
 import { ShayariCard } from './ShayariCard';
@@ -31,12 +32,13 @@ export function ShayariFeed({
   forcedLang,
 }: ShayariFeedProps) {
   const { favorites, lang } = useScript();
+  const searchParams = useSearchParams();
   const activeLang = forcedLang || lang;
   const [liveTranslations, setLiveTranslations] = useState<
     Record<string, Record<number, { text: string; romanText?: string }>>
   >({});
   const translatingRef = useRef<Set<string>>(new Set());
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const [sortBy, setSortBy] = useState<'latest' | 'trending'>('latest');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [visibleCount, setVisibleCount] = useState(20);

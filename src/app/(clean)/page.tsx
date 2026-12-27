@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getCategories, getShayaris } from '@/lib/data';
 import { CLEAN_HOSTNAME, CLEAN_SITE_URL, SITE_NAME } from '@/lib/seo';
 import { ShayariFeed } from '@/components/ShayariFeed';
 import { AdBanner } from '@/components/AdBanner';
+import GiftSuggestions from '@/components/GiftSuggestions';
+import { getProductsByCategory } from '@/lib/affiliates';
 
 export const metadata: Metadata = {
   title: `${SITE_NAME} — Best Hindi & Hinglish Shayari, Photo Card & 9:16 Reel Studio`,
@@ -14,9 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function CleanHomePage() {
-  const [categories, shayaris] = await Promise.all([
+  const [categories, shayaris, gifts] = await Promise.all([
     getCategories(false),
     getShayaris({ isAdult: false, limit: 30 }),
+    getProductsByCategory('new-year', 3),
   ]);
 
   const jsonLd = {
@@ -56,6 +60,26 @@ export default async function CleanHomePage() {
             your own photo and download HD WhatsApp Status cards or 9:16
             Instagram Reels free.
           </p>
+          <div className="flex flex-wrap gap-2.5 pt-2">
+            <Link
+              href="/new-year-wishes-shayari-hindi"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-500/20 hover:opacity-95 transition"
+            >
+              🎆 New Year 2027 Shayari →
+            </Link>
+            <Link
+              href="/birthday-wishes-wife-husband-hindi"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10 transition"
+            >
+              🎂 Birthday Wishes
+            </Link>
+            <Link
+              href="/gifts"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition"
+            >
+              🎁 Trending Gifts
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -71,6 +95,8 @@ export default async function CleanHomePage() {
         watermarkDomain={CLEAN_HOSTNAME}
         enableAds={true}
       />
+
+      <GiftSuggestions heading="New Year & Trending Gift Ideas" products={gifts} />
 
       <AdBanner
         slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER || '2047716749'}
