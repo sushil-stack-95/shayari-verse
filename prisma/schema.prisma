@@ -117,3 +117,20 @@ model ShayariTranslation {
   @@unique([shayariId, lang])
   @@index([lang])
 }
+
+model InstagramPostQueue {
+  id           Int       @id @default(autoincrement())
+  shayariId    Int
+  mediaType    String    @default("IMAGE")
+  isAdult      Boolean   @default(false)
+  caption      String    @db.Text
+  imageUrl     String    @db.Text
+  scheduledFor DateTime
+  status       String    @default("PENDING") // PENDING | PUBLISHED | FAILED
+  igMediaId    String?
+  errorMsg     String?   @db.Text
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status, scheduledFor])
+}

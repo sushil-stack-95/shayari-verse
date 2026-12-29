@@ -9,21 +9,6 @@ interface StarterTranslation {
   romanText?: string;
 }
 
-const TARGET_LANGS: Array<{ code: string; name: string; instruction: string }> = [
-  {
-    code: 'en',
-    name: 'English',
-    instruction:
-      'Translate/adapt the poetic meaning into natural, heart-touching English quotes/couplets (2-4 lines). Return romanText as null.',
-  },
-  {
-    code: 'pa',
-    name: 'Punjabi (Gurmukhi)',
-    instruction:
-      'Adapt into natural, poetic Punjabi Shayari in Gurmukhi script (text) AND Roman Punjabi (romanText). Keep the rhyme and emotion authentic.',
-  },
-];
-
 async function translateBatch(
   items: Array<{ slug: string; textHinglish: string; mood: string }>,
   langCode: string,
@@ -84,33 +69,52 @@ async function main() {
     textHinglish: string;
     mood: string;
     isAdult: boolean;
+    categorySlug: string;
   }>;
 
-  // Pick top 40 Clean + top 20 Spicy shayaris (across diverse moods) for starter pack
-  const cleanSample = all.filter((s) => !s.isAdult).slice(0, 40);
-  const spicySample = all.filter((s) => s.isAdult).slice(0, 20);
-  const sample = [...cleanSample, ...spicySample];
-
   const outPath = path.join(process.cwd(), 'src/data/translations-starter.json');
-  const results: StarterTranslation[] = [];
+  const existing: StarterTranslation[] = fs.existsSync(outPath)
+    ? (JSON.parse(fs.readFileSync(outPath, 'utf-8')) as StarterTranslation[])
+    : [];
 
-  for (const lang of TARGET_LANGS) {
-    console.log(`[Translating] ${sample.length} shayaris to ${lang.name}...`);
-    for (let i = 0; i < sample.length; i += 20) {
-      const batch = sample.slice(i, i + 20);
-      const translated = await translateBatch(
-        batch,
-        lang.code,
-        lang.name,
-        lang.instruction
-      );
-      results.push(...translated);
-      console.log(`  -> ${lang.code}: ${results.filter((r) => r.lang === lang.code).length} done`);
+  const seenPa = new Set(
+    existing.filter((e) => e.lang === 'pa').map((e) => e.slug)
+  );
+
+  // Pick 140 diverse Clean + 60 Spicy items (including New Year, Love, Attitude, Birthday, Non-Veg)
+  const cleanPool = [
+    ...all.filter((s) => s.categorySlug === 'new-year-wishes-shayari-hindi').slice(0, 30),
+    ...all.filter((s) => s.categorySlug === 'love-shayari-in-hindi-for-girlfriend').slice(0, 30),
+    ...all.filter((s) => s.categorySlug === 'royal-attitude-shayari-in-hindi').slice(0, 30),
+    ...all.filter((s) => s.categorySlug === 'birthday-wishes-gf-bf-hindi').slice(0, 30),
+    ...all.filter((s) => s.categorySlug === 'sad-bewafa-shayari-in-hindi').slice(0, 20),
+  ];
+  const spicyPool = [
+    ...all.filter((s) => s.categorySlug === 'non-veg-funny-shayari-hindi').slice(0, 20),
+    ...all.filter((s) => s.categorySlug === 'spicy-new-year-wishes-18-plus').slice(0, 20),
+    ...all.filter((s) => s.categorySlug === 'gf-bf-hot-bold-shayari-18-plus').slice(0, 20),
+  ];
+
+  const missingPa = [...cleanPool, ...spicyPool].filter((s) => !seenPa.has(s.slug));
+  console.log(`[Punjabi Boost] Need ${missingPa.length} more Punjabi translations...`);
+
+  const instruction =
+    'Adapt into natural, poetic Punjabi Shayari in Gurmukhi script (text) AND Roman Punjabi (romanText). Keep the rhyme and emotion authentic.';
+
+  for (let i = 0; i < missingPa.length; i += 20) {
+    const batch = missingPa.slice(i, i + 20);
+    const translated = await translateBatch(batch, 'pa', 'Punjabi (Gurmukhi)', instruction);
+    for (const t of translated) {
+      if (!seenPa.has(t.slug)) {
+        seenPa.add(t.slug);
+        existing.push(t);
+      }
     }
+    console.log(`  -> Total pa translations: ${seenPa.size}`);
   }
 
-  fs.writeFileSync(outPath, JSON.stringify(results, null, 2), 'utf-8');
-  console.log(`Saved ${results.length} starter translations to ${outPath}`);
+  fs.writeFileSync(outPath, JSON.stringify(existing, null, 2), 'utf-8');
+  console.log(`Saved ${existing.length} total starter translations to ${outPath}`);
 }
 
 main().catch((e) => {

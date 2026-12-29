@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Eye, EyeOff, FolderPlus, Gift, LogOut, Shield, Sparkles, Trash2, Wand2 } from 'lucide-react';
+import { CalendarClock, Camera, Eye, EyeOff, FolderPlus, Gift, LogOut, Send, Shield, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import type { UserRole } from '@/lib/rbac';
 import { FALLBACK_CATEGORIES, type CategoryItem } from '@/lib/fallback-data';
 
@@ -34,6 +34,18 @@ interface AdminAffiliateProduct {
   priceLabel: string | null;
   isActive: boolean;
   clicks: number;
+}
+
+interface AdminIgQueueItem {
+  id: number;
+  shayariId: number;
+  isAdult: boolean;
+  caption: string;
+  imageUrl: string;
+  scheduledFor: string;
+  status: string;
+  igMediaId: string | null;
+  errorMsg: string | null;
 }
 
 export default function AdminDashboardPage() {
@@ -72,6 +84,12 @@ export default function AdminDashboardPage() {
   const [giftImageUrl, setGiftImageUrl] = useState('');
   const [giftCtaText, setGiftCtaText] = useState('Check Price on Amazon');
   const [inspectingUrl, setInspectingUrl] = useState(false);
+  const [showIgManager, setShowIgManager] = useState(false);
+  const [igConfigured, setIgConfigured] = useState(false);
+  const [igQueue, setIgQueue] = useState<AdminIgQueueItem[]>([]);
+  const [igDays, setIgDays] = useState(7);
+  const [igPerDay, setIgPerDay] = useState(1);
+  const [igAdult, setIgAdult] = useState(false);
 
   const loadData = useCallback(async () => {
     const meRes = await fetch('/api/auth/me');
@@ -83,11 +101,12 @@ export default function AdminDashboardPage() {
     const meData = (await meRes.json()) as { user: SessionUser };
     setUser(meData.user);
 
-    const [listRes, settingsRes, catRes, giftRes] = await Promise.all([
+    const [listRes, settingsRes, catRes, giftRes, igRes] = await Promise.all([
       fetch('/api/admin/shayaris'),
       fetch('/api/settings'),
       fetch('/api/admin/categories'),
       fetch('/api/admin/affiliates'),
+      fetch('/api/admin/instagram'),
     ]);
     if (listRes.ok) {
       const listData = (await listRes.json()) as { shayaris: AdminShayari[] };
@@ -108,6 +127,14 @@ export default function AdminDashboardPage() {
     if (giftRes.ok) {
       const gData = (await giftRes.json()) as { products?: AdminAffiliateProduct[] };
       if (gData.products) setGifts(gData.products);
+    }
+    if (igRes.ok) {
+      const iData = (await igRes.json()) as {
+        configured?: boolean;
+        queue?: AdminIgQueueItem[];
+      };
+      setIgConfigured(Boolean(iData.configured));
+      if (iData.queue) setIgQueue(iData.queue);
     }
     setLoading(false);
   }, []);
@@ -359,6 +386,67 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleScheduleInstagram = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMsg('Scheduling Instagram posts...');
+    const res = await fetch('/api/admin/instagram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'schedule',
+        days: igDays,
+        postsPerDay: igPerDay,
+        isAdult: igAdult,
+      }),
+    });
+    const data = (await res.json()) as {
+      createdCount?: number;
+      items?: AdminIgQueueItem[];
+      error?: string;
+    };
+    if (!res.ok) {
+      setStatusMsg(data.error || 'Failed to schedule Instagram posts');
+      return;
+    }
+    if (data.items) {
+      setIgQueue((prev) => [...prev, ...data.items!]);
+    }
+    setStatusMsg(`Scheduled ${data.createdCount || 0} Instagram posts!`);
+  };
+
+  const handlePublishIgNow = async (queueId: number) => {
+    setStatusMsg('Publishing to Instagram Graph API...');
+    const res = await fetch('/api/admin/instagram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'publish_now', queueId }),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      item?: AdminIgQueueItem;
+      error?: string;
+    };
+    if (data.item) {
+      setIgQueue((prev) => prev.map((q) => (q.id === queueId ? data.item! : q)));
+    }
+    setStatusMsg(
+      data.ok
+        ? 'Published to Instagram successfully!'
+        : `Publish failed: ${data.error || 'Check IG_USER_ID & IG_ACCESS_TOKEN'}`
+    );
+  };
+
+  const handleDeleteIg = async (id: number) => {
+    const res = await fetch('/api/admin/instagram', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) {
+      setIgQueue((prev) => prev.filter((q) => q.id !== id));
+    }
+  };
+
   const handleToggleSpicyLink = async () => {
     const next = !showSpicyLink;
     const res = await fetch('/api/admin/settings', {
@@ -578,6 +666,14 @@ export default function AdminDashboardPage() {
                 <Gift className="w-3.5 h-3.5 text-emerald-400" />
                 Affiliate Gifts ({gifts.length})
               </button>
+              <button
+                type="button"
+                onClick={() => setShowIgManager((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-xl border border-fuchsia-500/35 bg-fuchsia-500/15 px-3 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-500/25 cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5 text-fuchsia-400" />
+                IG Auto-Post ({igQueue.length})
+              </button>
               <select
                 value={generateCount}
                 onChange={(e) => setGenerateCount(Number(e.target.value))}
@@ -631,6 +727,139 @@ export default function AdminDashboardPage() {
       {statusMsg && (
         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-zinc-200">
           {statusMsg}
+        </div>
+      )}
+
+      {showIgManager && user.role === 'ADMIN' && (
+        <div className="rounded-2xl border border-fuchsia-500/25 bg-white/[0.03] p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                <CalendarClock className="w-4 h-4 text-fuchsia-400" />
+                Instagram Auto-Scheduler (Meta Graph API)
+              </h2>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Status:{' '}
+                {igConfigured ? (
+                  <span className="text-emerald-400 font-semibold">
+                    Connected (IG_USER_ID &amp; IG_ACCESS_TOKEN set)
+                  </span>
+                ) : (
+                  <span className="text-amber-300 font-semibold">
+                    Pending Meta Token — Set IG_USER_ID &amp; IG_ACCESS_TOKEN in server .env to auto-publish
+                  </span>
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowIgManager(false)}
+              className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+
+          <form onSubmit={handleScheduleInstagram} className="flex flex-wrap items-center gap-3">
+            <select
+              value={igDays}
+              onChange={(e) => setIgDays(Number(e.target.value))}
+              className="rounded-xl border border-white/10 bg-[#0d0d14] px-3 py-2 text-xs text-white"
+            >
+              {[3, 7, 15, 30].map((d) => (
+                <option key={d} value={d}>
+                  Next {d} Days
+                </option>
+              ))}
+            </select>
+            <select
+              value={igPerDay}
+              onChange={(e) => setIgPerDay(Number(e.target.value))}
+              className="rounded-xl border border-white/10 bg-[#0d0d14] px-3 py-2 text-xs text-white"
+            >
+              <option value={1}>1 Post / Day (7 PM)</option>
+              <option value={2}>2 Posts / Day (10 AM &amp; 7 PM)</option>
+              <option value={3}>3 Posts / Day</option>
+            </select>
+            <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={igAdult}
+                onChange={(e) => setIgAdult(e.target.checked)}
+                className="accent-fuchsia-500"
+              />
+              18+ Spicy Shayari
+            </label>
+            <button
+              type="submit"
+              className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-rose-500 px-4 py-2 text-xs font-bold text-white cursor-pointer hover:opacity-95"
+            >
+              Auto-Generate &amp; Schedule
+            </button>
+          </form>
+
+          {igQueue.length > 0 && (
+            <div className="space-y-2 pt-2 border-t border-white/10 max-h-72 overflow-y-auto">
+              {igQueue.map((q) => (
+                <div
+                  key={q.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-xs"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={q.imageUrl}
+                      alt="IG Card"
+                      className="h-12 w-10 rounded-lg object-cover shrink-0 border border-white/10"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                            q.status === 'PUBLISHED'
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : q.status === 'FAILED'
+                                ? 'bg-red-500/20 text-red-300'
+                                : 'bg-amber-500/20 text-amber-200'
+                          }`}
+                        >
+                          {q.status}
+                        </span>
+                        <span className="text-[11px] text-zinc-400">
+                          {new Date(q.scheduledFor).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-zinc-300 truncate mt-0.5">
+                        {q.caption.split('\n')[0]}
+                      </p>
+                      {q.errorMsg && (
+                        <p className="text-[10px] text-red-400 truncate">{q.errorMsg}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {q.status !== 'PUBLISHED' && (
+                      <button
+                        type="button"
+                        onClick={() => handlePublishIgNow(q.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-fuchsia-500/20 px-2.5 py-1 text-[11px] font-semibold text-fuchsia-200 hover:bg-fuchsia-500/30 cursor-pointer"
+                      >
+                        <Send className="w-3 h-3" />
+                        Post Now
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteIg(q.id)}
+                      className="rounded-lg bg-red-500/10 p-1.5 text-red-400 hover:bg-red-500/20 cursor-pointer"
+                      aria-label="Delete queued post"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
