@@ -44,7 +44,7 @@ export default async function CleanHomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="relative overflow-hidden rounded-3xl border border-indigo-400/20 bg-gradient-to-br from-indigo-950/60 via-[#0a0d1d] to-amber-950/30 p-6 sm:p-10 shadow-xl">
+      <section className="hero-3d relative overflow-hidden rounded-3xl border border-indigo-400/25 bg-gradient-to-br from-indigo-950/65 via-[#0a0d1d] to-amber-950/35 p-6 sm:p-10">
         <div className="max-w-2xl space-y-3">
           <span className="inline-flex items-center rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300 border border-amber-400/25">
             {CLEAN_HOSTNAME} • Photo Card &amp; 9:16 Reel Studio

@@ -25,7 +25,7 @@ export default function SpicyLayout({
 }) {
   return (
     <ScriptProvider>
-      <div className="min-h-screen flex flex-col bg-[#120308] bg-[radial-gradient(ellipse_at_top,_rgba(225,29,72,0.28),_transparent_55%)]">
+      <div className="min-h-screen flex flex-col bg-[#16040e] bg-[radial-gradient(ellipse_at_top,_rgba(244,63,94,0.28),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(251,191,36,0.12),_transparent_50%)]">
         <AgeGateModal />
         <Header brandName="SpicyShayari" isSpicy={true} />
         <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 space-y-6">

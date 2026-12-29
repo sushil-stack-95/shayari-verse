@@ -23,19 +23,19 @@ export default async function SpicyHomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl border border-red-500/35 bg-gradient-to-br from-red-950/70 via-[#1a0510] to-fuchsia-950/40 p-6 sm:p-10 space-y-3 shadow-2xl shadow-red-950/40">
-        <span className="inline-flex rounded-full bg-red-500/25 px-3 py-1 text-xs font-bold text-red-200 border border-red-500/40">
-          🔥 18+ Adults Only • {SPICY_HOSTNAME}
+      <section className="hero-3d rounded-3xl border border-rose-400/30 bg-gradient-to-br from-rose-950/75 via-[#1d0614] to-amber-950/30 p-6 sm:p-10 space-y-3">
+        <span className="inline-flex rounded-full bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200 border border-rose-400/40">
+          🌹 18+ Romantic &amp; Spicy • {SPICY_HOSTNAME}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-white">
-          Bold, Flirty &amp;{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-fuchsia-400">
-            Naughty Shayari (18+)
+          Romantic, Flirty &amp;{' '}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-pink-300 to-amber-200">
+            Intimate Shayari (18+)
           </span>
         </h1>
-        <p className="text-sm sm:text-base text-rose-100/80 max-w-2xl">
-          Witty, double-meaning, and late-night romantic shayari in Hindi &amp;
-          Hinglish. Strictly for adults aged 18+.
+        <p className="text-sm sm:text-base text-rose-100/85 max-w-2xl">
+          Passionate, teasing, and late-night romantic shayari in Hindi &amp;
+          Hinglish. Velvet mood cards &amp; 10s Reels — strictly for adults 18+.
         </p>
         <div className="flex flex-wrap gap-2.5 pt-2">
           <Link

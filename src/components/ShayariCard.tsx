@@ -78,8 +78,16 @@ export function ShayariCard({
     openWhatsAppChooser(msg);
   };
 
+  const isSpicyCard = watermarkDomain.includes('spicy');
+
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md transition hover:border-rose-500/40 hover:bg-white/[0.05]">
+    <article
+      className={`card-3d group relative flex flex-col justify-between rounded-2xl border p-5 backdrop-blur-md ${
+        isSpicyCard
+          ? 'border-rose-400/20 bg-gradient-to-br from-rose-950/35 via-[#180611]/85 to-[#0d0309]/95 hover:border-rose-400/50'
+          : 'border-white/10 bg-gradient-to-br from-white/[0.05] via-white/[0.025] to-black/40 hover:border-rose-500/40'
+      }`}
+    >
       <div className="flex items-center justify-between gap-2 mb-4">
         <span className="inline-flex items-center rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-rose-300 border border-rose-500/20">
           {shayari.mood}
@@ -163,7 +171,7 @@ export function ShayariCard({
         <button
           type="button"
           onClick={() => onOpenStudio(shayari)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-rose-500/20 hover:opacity-95 transition cursor-pointer"
+          className="btn-3d inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
           Photo / Reel

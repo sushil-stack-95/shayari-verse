@@ -14,3 +14,50 @@ body {
   color: #f4f4f5;
   font-family: var(--font-geist-sans), var(--font-devanagari), system-ui, sans-serif;
 }
+
+/* 3D Depth & Tactile Glass Surfaces */
+.card-3d {
+  box-shadow:
+    0 14px 34px -14px rgba(0, 0, 0, 0.78),
+    0 4px 12px -4px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 22px 46px -14px rgba(244, 63, 94, 0.25),
+    0 10px 22px -8px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.hero-3d {
+  box-shadow:
+    0 28px 65px -20px rgba(0, 0, 0, 0.85),
+    0 10px 30px -12px rgba(244, 63, 94, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.btn-3d {
+  box-shadow:
+    0 8px 20px -6px rgba(244, 63, 94, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-3d:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 24px -6px rgba(244, 63, 94, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.btn-3d:active {
+  transform: translateY(1px);
+}

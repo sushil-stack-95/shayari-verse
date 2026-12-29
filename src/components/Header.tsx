@@ -70,7 +70,7 @@ export function Header({
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-xl ${
           isSpicy
-            ? 'border-red-500/25 bg-[#14040a]/85'
+            ? 'border-rose-400/25 bg-[#180511]/85'
             : 'border-indigo-400/15 bg-[#060813]/85'
         }`}
       >
@@ -79,7 +79,7 @@ export function Header({
             <span
               className={`inline-flex h-8 w-8 items-center justify-center rounded-xl text-white shadow-lg ${
                 isSpicy
-                  ? 'bg-gradient-to-br from-red-500 to-fuchsia-600 shadow-red-500/30'
+                  ? 'bg-gradient-to-br from-rose-500 via-pink-500 to-amber-400 shadow-rose-500/35'
                   : 'bg-gradient-to-br from-indigo-500 to-amber-500 shadow-indigo-500/25'
               }`}
             >
