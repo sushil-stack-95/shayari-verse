@@ -22,6 +22,7 @@ export function AdBanner({
   className = '',
   minHeightClass = 'min-h-[90px]',
 }: AdBannerProps) {
+  const adsenseEnabled = process.env.NEXT_PUBLIC_ENABLE_ADSENSE === 'true';
   const [inApp, setInApp] = useState(true);
   const pushedRef = useRef(false);
 
@@ -30,16 +31,16 @@ export function AdBanner({
   }, []);
 
   useEffect(() => {
-    if (inApp || !slotId || pushedRef.current) return;
+    if (!adsenseEnabled || inApp || !slotId || pushedRef.current) return;
     try {
       pushedRef.current = true;
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
       // Ignore AdSense push errors (e.g. adblockers)
     }
-  }, [inApp, slotId]);
+  }, [adsenseEnabled, inApp, slotId]);
 
-  if (inApp || !slotId) return null;
+  if (!adsenseEnabled || inApp || !slotId) return null;
 
   return (
     <div
