@@ -237,13 +237,6 @@ export function ShayariFeed({
                       />
                     </div>
                   )}
-                {enableAds &&
-                  adNetwork === 'adsterra' &&
-                  idx === 5 && (
-                    <div className="md:col-span-2">
-                      <AdsterraBanner variant="native" />
-                    </div>
-                  )}
               </React.Fragment>
             ))}
           </div>

@@ -35,7 +35,6 @@ export default function SpicyLayout({
           </Suspense>
         </main>
         <Footer isSpicy={true} />
-        <AdsterraBanner variant="social-bar" />
       </div>
     </ScriptProvider>
   );
