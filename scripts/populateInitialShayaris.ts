@@ -27,6 +27,9 @@ async function fetchBatch(
   const isBirthday = categorySlug.includes('birthday');
   const isChristmas = categorySlug.includes('christmas');
   const isNewYear = categorySlug.includes('new-year');
+  const isLohri = categorySlug.includes('lohri');
+  const isRepublic = categorySlug.includes('republic-day');
+  const isValentine = categorySlug.includes('valentine');
   const isPoem = categorySlug === 'hindi-poems-kavita-shayari';
   const isMultiLine = [
     'zindagi-haqeeqat-shayari-hindi',
@@ -46,7 +49,15 @@ async function fetchBatch(
         ? isAdult
           ? 'Bold, sensual, teasing, midnight party & champagne 18+ Happy New Year wishes & shayari in Hindi/Hinglish for couples/partners.'
           : 'Uplifting, celebratory, hopeful, and heart-touching Happy New Year wishes, new beginnings, and shayari in Hindi/Hinglish.'
-        : isAdult
+        : isLohri
+          ? 'Joyful, festive Happy Lohri & Makar Sankranti wishes (bonfire, til-gud, kites, warmth) in Hindi/Hinglish.'
+          : isRepublic
+            ? 'Proud, inspiring 26 January Happy Republic Day patriotic (Desh Bhakti) shayari & quotes in Hindi/Hinglish.'
+            : isValentine
+              ? isAdult
+                ? 'Sensual, flirty, passionate 18+ Valentine Week, Rose Day, Kiss Day & intimate romance shayari in Hindi/Hinglish for couples.'
+                : 'Deeply romantic, sweet, heart-touching Valentine Week, Rose Day, Propose Day & Love shayari in Hindi/Hinglish.'
+              : isAdult
           ? 'Extra bold, passionate, sensual, teasing, and naughty 18+ Hindi/Hinglish shayari for adults (keep it playfully explicit/double-meaning and romantic, no hate speech).'
           : isPoem
             ? 'Soulful, rhythmic, emotional 6 to 10 line Hindi & Hinglish poems/nazms.'

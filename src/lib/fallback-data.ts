@@ -393,6 +393,19 @@ export const FALLBACK_CATEGORIES: CategoryItem[] = [
     introText:
       'Naye saal ki nayi shuruwat ke liye dil ko chhoo lene wali Happy New Year shayari, quotes aur wishes.',
   },
+  {
+    id: 41,
+    name: 'Lohri & Makar Sankranti Wishes',
+    nameHindi: 'लोहड़ी व मकर संक्रांति शायरी',
+    slug: 'lohri-makar-sankranti-wishes-hindi',
+    isAdult: false,
+    pexelsQuery: 'bonfire festival celebration warm lights',
+    seoTitle: 'Happy Lohri & Makar Sankranti Wishes, Shayari in Hindi | Vibears',
+    seoDesc:
+      'Warm Happy Lohri and Makar Sankranti wishes, kite festival quotes, and Punjabi-Hindi shayari for family & friends.',
+    introText:
+      'Lohri ki aag aur Makar Sankranti ki patangon ke sang apno ko bhejne ke liye pyari festive wishes aur shayari.',
+  },
   // 18+ Spicy Categories
   {
     id: 13,
